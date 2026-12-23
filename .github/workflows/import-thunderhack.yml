@@ -91,6 +91,10 @@ jobs:
           git commit -m "Import original ThunderHack Recode source for 1.21.11" || echo "No source changes"
           git push
 
+      - name: Migrate legacy Blaze3D package
+        run: |
+          find src/main/java -name '*.java' -print0 | xargs -0 sed -i 's/com\\.mojang\\.blaze3d\\.platform\\.GlStateManager/com.mojang.blaze3d.opengl.GlStateManager/g'
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
