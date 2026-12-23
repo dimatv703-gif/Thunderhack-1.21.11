@@ -2538,7 +2538,12 @@ jobs:
                   s = s.replace("IManager.mc", "MinecraftClient.getInstance()")
                   s = s.replace("Module.mc", "MinecraftClient.getInstance()")
                   s = re.sub(r"\b[A-Za-z_$][A-Za-z0-9_$]*\.mc\.", "MinecraftClient.getInstance().", s)
-                  s = re.sub(bs + "bmc" + bs + ".", "MinecraftClient.getInstance().", s)
+                  # Replace bare mc identifiers in Java code, but preserve strings and comments.
+                  quoted_or_comment = '"' + '(?:' + bs + bs + '.|[^"' + bs + bs + '])*"' + '|//[^' + bs + 'n]*|/' + bs + '*.*?' + bs + '*/'
+                  parts = re.split("(" + quoted_or_comment + ")", s, flags=re.S)
+                  for index in range(0, len(parts), 2):
+                      parts[index] = re.sub(bs + "bmc" + bs + "b", "MinecraftClient.getInstance()", parts[index])
+                  s = "".join(parts)
 
               if s != original and "MinecraftClient.getInstance()" in s and "import net.minecraft.client.MinecraftClient;" not in s:
                   first_import = s.find("import ")
