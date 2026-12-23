@@ -679,6 +679,61 @@ jobs:
                                 'context.getMatrices().translate(getPosX() + 2, getPosY() + 16 + y_offset);')
               if p.name == 'Particles.java':
                   s = s.replace('Render2DEngine.endBuildingTextured(', 'Render2DEngine.endBuilding(')
+              if p.name == 'NameTags.java':
+                  def rewrite_gui_matrix(source, method, third):
+                      marker = 'context.getMatrices().' + method + '('
+                      pos = 0
+                      while True:
+                          start = source.find(marker, pos)
+                          if start < 0: break
+                          a = start + len(marker); depth = 1; i = a
+                          while i < len(source) and depth:
+                              if source[i] == '(': depth += 1
+                              elif source[i] == ')': depth -= 1
+                              i += 1
+                          if depth: break
+                          body = source[a:i-1]; args=[]; last=0; nested=0
+                          for k,ch in enumerate(body):
+                              if ch == '(': nested += 1
+                              elif ch == ')': nested -= 1
+                              elif ch == ',' and nested == 0:
+                                  args.append(body[last:k].strip()); last=k+1
+                          args.append(body[last:].strip())
+                          if len(args) == 3 and args[2] == third:
+                              replacement = marker + '(float) (' + args[0] + '), (float) (' + args[1] + '))'
+                              source = source[:start] + replacement + source[i:]
+                              pos = start + len(replacement)
+                          else: pos = i
+                      return source
+                  s = rewrite_gui_matrix(s, 'translate', '0')
+                  s = rewrite_gui_matrix(s, 'translate', '0.0F')
+                  s = rewrite_gui_matrix(s, 'scale', '1')
+                  s = rewrite_gui_matrix(s, 'scale', '1f')
+                  s = s.replace('context.getMatrices().push();', 'context.getMatrices().pushMatrix();')
+                  s = s.replace('context.getMatrices().pop();', 'context.getMatrices().popMatrix();')
+                  s = s.replace('context.drawGuiTexture(type.getTexture(half),', 'context.drawGuiTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, type.getTexture(half),')
+                  s = s.replace('context.drawTexture(TextureStorage.container, x, y, 0, 0, 176, 67, 176, 67)',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.container, x, y, 0f, 0f, 176, 67, 176, 67, 176, 67)')
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, itemStack, offsetX + 8 + i * 18, offsetY + 7 + row * 18);',
+                                'context.drawStackOverlay(mc.textRenderer, itemStack, offsetX + 8 + i * 18, offsetY + 7 + row * 18);')
+                  s = s.replace('Color c = new Color(Objects.requireNonNull(ShulkerBoxBlock.getColor(stack.getItem())).getEntityColor());',
+                                'Color c = Color.WHITE;')
+                  s = s.replace('mc.getStatusEffectSpriteManager()', 'new net.minecraft.client.texture.StatusEffectSpriteManager(mc.getTextureManager())')
+                  s = s.replace('mc.world.getRegistryManager().get(Enchantments.PROTECTION.getRegistryRef())',
+                                'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT)')
+                  if 'import net.minecraft.registry.RegistryKeys;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.registry.RegistryKeys;\nimport net.minecraft.', 1)
+              if p.name == 'PopChams.java':
+                  s = s.replace('PlayerEntityModel<PlayerEntity>', 'PlayerEntityModel')
+                  s = s.replace('new PlayerEntityModel<>(', 'new PlayerEntityModel(')
+                  s = s.replace('modelBase.setAngles((PlayerEntity) entity, entity.limbAnimator.getAnimationProgress(Render3DEngine.getTickDelta()), limbSpeed, entity.age, entity.headYaw - entity.bodyYaw, entity.getPitch());',
+                                'modelBase.setAngles((net.minecraft.client.render.entity.state.PlayerEntityRenderState) mc.getEntityRenderDispatcher().getAndUpdateRenderState(entity, Render3DEngine.getTickDelta()));')
+                  if 'import net.minecraft.client.render.entity.state.PlayerEntityRenderState;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.render.entity.state.PlayerEntityRenderState;\nimport net.minecraft.', 1)
+              if p.name == 'AutoArmor.java':
+                  if 'import net.minecraft.entity.EquipmentSlot;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
+              if p.name == 'PlaceModule.java':
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
