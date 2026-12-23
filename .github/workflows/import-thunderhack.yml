@@ -5,6 +5,11 @@ on:
     branches: [main, master]
     paths:
       - ".github/workflows/import-thunderhack.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/main/java/thunder/hack/injection/accesors/IPlayerPositionLookS2CPacket.java"
+      - ".github/workflows/import-thunderhack.yml"
   workflow_dispatch:
 
 permissions:
@@ -2285,7 +2290,7 @@ jobs:
           }
           EOF
 
-      - name: Complete PlayerPositionLook accessor
+      - name: Complete PlayerPositionLook accessor for 1.21.11
         run: |
           cat > src/main/java/thunder/hack/injection/accesors/IPlayerPositionLookS2CPacket.java <<'EOF'
           package thunder.hack.injection.accesors;
@@ -2297,18 +2302,23 @@ jobs:
           import org.spongepowered.asm.mixin.gen.Accessor;
 
           @Mixin(PlayerPositionLookS2CPacket.class)
-          public abstract class IPlayerPositionLookS2CPacket {
-              @Mutable
-              @Accessor("yaw")
-              public abstract void setYaw(float yaw);
-
-              @Mutable
-              @Accessor("pitch")
-              public abstract void setPitch(float pitch);
+          public interface IPlayerPositionLookS2CPacket {
+              @Accessor("change")
+              EntityPosition getChange();
 
               @Mutable
               @Accessor("change")
-              public abstract void setChange(EntityPosition change);
+              void setChange(EntityPosition change);
+
+              default void setYaw(float yaw) {
+                  EntityPosition change = getChange();
+                  setChange(change.withRotation(yaw, change.pitch()));
+              }
+
+              default void setPitch(float pitch) {
+                  EntityPosition change = getChange();
+                  setChange(change.withRotation(change.yaw(), pitch));
+              }
           }
           EOF
 
