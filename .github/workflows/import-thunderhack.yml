@@ -393,7 +393,7 @@ jobs:
               s = p.read_text(encoding='utf-8')
               old = s
               # 1.21.11 inventory and movement packet signatures.
-              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?\.getInventory\(\))\.getSelectedSlot\(\)\s*=\s*([^;]+);',
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?\.getInventory\(\))\.getSelectedSlot\(\)\s*(?<![=])=(?!=)\s*([^;]+);',
                          r'\1.setSelectedSlot(\2);', s)
               s = re.sub(r'new PlayerMoveC2SPacket\.LookAndOnGround\(([^;]*?),\s*(mc\.player\.isOnGround\(\))\)',
                          r'new PlayerMoveC2SPacket.LookAndOnGround(\1, \2, false)', s)
