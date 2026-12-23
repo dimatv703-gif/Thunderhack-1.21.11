@@ -72,7 +72,7 @@ public class Render2DEngine {
     }
 
     public static void bindTexture(net.minecraft.util.Identifier texture) {
-        // The texture is attached to ThunderRenderLayers at draw submission time.
+        boundTexture = texture;
     }
 
     public static void endBuildingLines(BufferBuilder builder) {
