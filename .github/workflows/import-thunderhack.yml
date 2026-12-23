@@ -890,6 +890,61 @@ jobs:
                   s = s.replace('playerEntity.getInventory().main', 'playerEntity.getInventory().getMainStacks()')
                   if 'import thunder.hack.utility.render.Render2DEngine;' not in s:
                       s = s.replace('import thunder.hack.', 'import thunder.hack.utility.render.Render2DEngine;\nimport thunder.hack.', 1)
+              if 'import net.minecraft.client.gui.DrawContext;' in s:
+                  def rewrite_2d_two_args(source, method):
+                      marker = 'context.getMatrices().' + method + '('
+                      pos = 0
+                      while True:
+                          start = source.find(marker, pos)
+                          if start < 0: break
+                          a = start + len(marker); depth = 1; i = a
+                          while i < len(source) and depth:
+                              if source[i] == '(': depth += 1
+                              elif source[i] == ')': depth -= 1
+                              i += 1
+                          if depth: break
+                          body = source[a:i-1]; args=[]; last=0; nested=0
+                          for k,ch in enumerate(body):
+                              if ch == '(': nested += 1
+                              elif ch == ')': nested -= 1
+                              elif ch == ',' and nested == 0:
+                                  args.append(body[last:k].strip()); last=k+1
+                          args.append(body[last:].strip())
+                          if len(args) == 2:
+                              replacement = marker + '(float) (' + args[0] + '), (float) (' + args[1] + '))'
+                              source = source[:start] + replacement + source[i:]
+                              pos = start + len(replacement)
+                          else: pos = i
+                      return source
+                  s = rewrite_2d_two_args(s, 'translate')
+                  s = rewrite_2d_two_args(s, 'scale')
+              if p.name == 'NoFall.java':
+                  s = s.replace('new PlayerMoveC2SPacket.OnGroundOnly(true)', 'new PlayerMoveC2SPacket.OnGroundOnly(true, false)')
+              if p.name == 'Burrow.java':
+                  s = re.sub(r'new PlayerMoveC2SPacket.LookAndOnGround\(([^()]*)\)',
+                             r'new PlayerMoveC2SPacket.LookAndOnGround(\1, false)', s)
+              if p.name == 'Quiver.java':
+                  s = s.replace('tai.getTranslationKey(stack)', 'tai.getTranslationKey()')
+              if p.name == 'NoSlow.java':
+                  s = s.replace('mc.player.isFallFlying()', 'mc.player.isGliding()')
+                  s = s.replace('mc.player.input.forward()', 'mc.player.input.movementForward != 0')
+                  s = s.replace('mc.player.input.backward()', 'mc.player.input.movementForward != 0')
+                  s = s.replace('mc.player.input.left()', 'mc.player.input.movementSideways != 0')
+                  s = s.replace('mc.player.input.right()', 'mc.player.input.movementSideways != 0')
+              if p.name == 'BoatFly.java':
+                  s = s.replace('EntityType.BOAT', 'EntityType.OAK_BOAT')
+                  s = s.replace('getControllingVehicle().getPos()', 'getControllingVehicle().getEntityPos()')
+              if p.name == 'AimBot.java':
+                  s = s.replace('mc.player.prevPitch', 'mc.player.lastPitch').replace('mc.player.prevYaw', 'mc.player.lastYaw')
+              if p.name == 'AutoBed.java':
+                  s = s.replace('net.minecraft.util.context.ContextParameterMap.EMPTY',
+                                'new net.minecraft.util.context.ContextParameterMap.Builder().build(new net.minecraft.util.context.ContextType.Builder().build())')
+              if p.name == 'NameTags.java':
+                  s = s.replace('EntityAttributes.GENERIC_MAX_HEALTH', 'EntityAttributes.MAX_HEALTH')
+              if p.name == 'AutoArmor.java':
+                  for key in ['PROTECTION', 'BLAST_PROTECTION', 'FIRE_PROTECTION', 'PROJECTILE_PROTECTION', 'BINDING_CURSE', 'UNBREAKING', 'MENDING']:
+                      s = s.replace('mc.world.getRegistryManager().get(Enchantments.' + key + '.getRegistryRef()).getEntry(Enchantments.' + key + ').get()',
+                                    'Enchantments.' + key)
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
