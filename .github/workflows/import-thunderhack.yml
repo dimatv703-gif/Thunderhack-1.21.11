@@ -1,4 +1,4 @@
-name: Import ThunderHack Recode and build 1.21.11 # API migration pass 16 - complete position-look accessor
+name: Import ThunderHack Recode and build 1.21.11 # API migration pass 17 - fix velocity packet accessor
 
 on:
   push:
@@ -2308,6 +2308,31 @@ jobs:
           }
           EOF
 
+      - name: Fix EntityVelocityUpdateS2CPacket accessor mixin type
+        run: |
+          cat > src/main/java/thunder/hack/injection/accesors/ISPacketEntityVelocity.java <<'EOF'
+          package thunder.hack.injection.accesors;
+
+          import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.Mutable;
+          import org.spongepowered.asm.mixin.gen.Accessor;
+
+          @Mixin(EntityVelocityUpdateS2CPacket.class)
+          public abstract class ISPacketEntityVelocity {
+              @Mutable
+              @Accessor("velocityX")
+              public abstract void setVelocityX(int velocityX);
+
+              @Mutable
+              @Accessor("velocityY")
+              public abstract void setVelocityY(int velocityY);
+
+              @Mutable
+              @Accessor("velocityZ")
+              public abstract void setVelocityZ(int velocityZ);
+          }
+          EOF
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
