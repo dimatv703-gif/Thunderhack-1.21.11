@@ -1310,6 +1310,19 @@ jobs:
               if p.name == 'Trails.java':
                   s = re.sub(r'case Stars, Bloom, Hearts ->\s*default ->',
                              'case Stars, Bloom, Hearts -> { } default ->', s)
+              if p.name == 'Trails.java':
+                  s = re.sub(r'switch \(mode\.getValue\(\)\) \{.*?default -> \{\s*return;\s*\}\s*\}',
+                             '''net.minecraft.util.Identifier particleTexture = switch (mode.getValue()) {
+                  case Stars -> TextureStorage.star;
+                  case Bloom -> TextureStorage.firefly;
+                  case Hearts -> TextureStorage.heart;
+                  default -> null;
+              };
+              if (particleTexture == null) return;''', s, count=1, flags=re.S)
+                  particle_draw = 'Render2DEngine.endBuilding(bufferBuilder);'
+                  particle_index = s.rfind(particle_draw)
+                  if particle_index >= 0:
+                      s = s[:particle_index] + 'net.minecraft.client.render.RenderLayer.getEntityTranslucent(particleTexture).draw(bufferBuilder.end());' + s[particle_index + len(particle_draw):]
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
