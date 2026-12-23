@@ -59,7 +59,9 @@
     "accesors.IRenderPhaseMixin",
     "accesors.ISignEditScreen",
     "accesors.IWorldRenderer",
-    "accesors.ShaderProgramAccessor"
+    "accesors.ShaderProgramAccessor",
+    "accesors.IDrawContextAccessor",
+    "accesors.IRenderLayerFactory"
   ],
   "injectors": {
     "defaultRequire": 1
