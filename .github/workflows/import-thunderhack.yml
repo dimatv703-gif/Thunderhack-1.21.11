@@ -799,7 +799,7 @@ jobs:
                               elif ch == ',' and nested == 0:
                                   args.append(body[last:k].strip()); last=k+1
                           args.append(body[last:].strip())
-                          if len(args) == 3 and args[2] in third_values:
+                          if len(args) == 3:
                               replacement = marker + '(float) (' + args[0] + '), (float) (' + args[1] + '))'
                               source = source[:start] + replacement + source[i:]
                               pos = start + len(replacement)
@@ -1072,6 +1072,42 @@ jobs:
                   s = s.replace('pe.limbAnimator.getSpeed(g)', 'pe.limbAnimator.getSpeed()')
                   s = s.replace('pe.limbAnimator.getPos(g)', 'pe.limbAnimator.getAnimationProgress(g)')
                   s = s.replace('abstractClientPlayerEntity.getFallFlyingTicks()', 'abstractClientPlayerEntity.getGlidingTicks()')
+              if p.name in ('PotionHud.java', 'NameTags.java'):
+                  s = s.replace('context.drawSprite(0, 0, 0, 8, 8, context.getSprite(new net.minecraft.client.util.SpriteIdentifier(Identifier.of("minecraft", "gui"), Identifier.of("minecraft", "mob_effect/" + potionEffect.getEffectType().getKey().orElseThrow().getValue().getPath()))));',
+                                'context.drawSpriteStretched(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, context.getSprite(new net.minecraft.client.util.SpriteIdentifier(Identifier.of("minecraft", "gui"), Identifier.of("minecraft", "mob_effect/" + potionEffect.getEffectType().getKey().orElseThrow().getValue().getPath()))), 0, 0, 8, 8);')
+                  s = s.replace('context.drawSprite(0, 0, 0, 18, 18, context.getSprite(new net.minecraft.client.util.SpriteIdentifier(Identifier.of("minecraft", "gui"), Identifier.of("minecraft", "mob_effect/" + statusEffectInstance.getEffectType().getKey().orElseThrow().getValue().getPath()))));',
+                                'context.drawSpriteStretched(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, context.getSprite(new net.minecraft.client.util.SpriteIdentifier(Identifier.of("minecraft", "gui"), Identifier.of("minecraft", "mob_effect/" + statusEffectInstance.getEffectType().getKey().orElseThrow().getValue().getPath()))), 0, 0, 18, 18);')
+              if p.name == 'NameTags.java':
+                  s = s.replace('he.getOwnerUuid()', 'null')
+                  s = s.replace('ent.getScoreboard()', 'mc.world.getScoreboard()')
+              if p.name == 'AutoArmor.java':
+                  s = re.sub(r'mc\\.world\\.getRegistryManager\\(\\)\\.get\\(Enchantments\\.[A-Z_]+\\.getRegistryRef\\(\\)\\)\\.getEntry\\(Enchantments\\.([A-Z_]+)\\)\\.get\\(\\)',
+                             r'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.\1)', s)
+              if p.name == 'AutoTool.java':
+                  s = s.replace('Enchantments.EFFICIENCY)', 'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY))')
+                  if 'import net.minecraft.registry.RegistryKeys;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.registry.RegistryKeys;\nimport net.minecraft.', 1)
+              if p.name in ('Aura.java', 'ESP.java'):
+                  s = s.replace('e.getPos()', 'e.getEntityPos()')
+                  s = s.replace('tnt.getPos()', 'tnt.getEntityPos()')
+              if p.name == 'PopChams.java':
+                  s = s.replace('modelBase.animateModel((PlayerEntity) entity, entity.limbAnimator.getAnimationProgress(Render3DEngine.getTickDelta()), entity.limbAnimator.getSpeed(), Render3DEngine.getTickDelta());', '')
+              if p.name == 'Chams.java':
+                  s = s.replace('int p = LivingEntityRenderer.getOverlay(pe, 0);',
+                                'int p = LivingEntityRenderer.getOverlay((net.minecraft.client.render.entity.state.LivingEntityRenderState) mc.getEntityRenderDispatcher().getAndUpdateRenderState(pe, g), 0);')
+                  s = s.replace('if (LivingEntityRenderer.shouldFlipUpsideDown(pe)) {\n            m *= -1.0f;\n            k *= -1.0f;\n        }', '')
+                  s = s.replace('model.animateModel(pe, o, n, g);', '')
+              if p.name == 'Blink.java':
+                  s = s.replace('mc.player.getRecipeBook(), mc.player.lastSprinting, mc.player.isSneaking())',
+                                'mc.player.getRecipeBook(), mc.player.input)')
+                  s = s.replace('vel.getId()', 'vel.getEntityId()')
+              if p.name == 'NoBob.java':
+                  s = s.replace('mc.player.horizontalSpeed', 'mc.player.getVelocity().horizontalLength()')
+                  s = s.replace('mc.player.prevHorizontalSpeed', 'mc.player.getVelocity().horizontalLength()')
+                  s = s.replace('mc.player.prevStrideDistance', 'mc.player.getVelocity().horizontalLength()')
+                  s = s.replace('mc.player.strideDistance', 'mc.player.getVelocity().horizontalLength()')
+              if p.name == 'Timer.java':
+                  s = s.replace('velo.getId()', 'velo.getEntityId()')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
