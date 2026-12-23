@@ -205,6 +205,18 @@ jobs:
           '''
               if 'ActionResult' in s and 'import net.minecraft.util.ActionResult;' not in s and 'import net.minecraft.util.*;' not in s:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.util.ActionResult;\nimport net.minecraft.', 1)
+              if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
+              if p.name == 'AutoTotem.java':
+                  s = s.replace('Managers.ASYNC.run(() -> mc.player.getInventory().getSelectedSlot() = prevSlot, 300);',
+                                'Managers.ASYNC.run(() -> mc.player.getInventory().setSelectedSlot(prevSlot), 300);')
+                  s = s.replace('mc.player.resetLastAttackedTicks();',
+                                '((ILivingEntity) mc.player).setLastAttackedTicks(0);')
+              if p.name == 'Module.java':
+                  s = s.replace('message))\n            );', 'message), false)\n            );')
+              s = s.replace('slot.getSlot()', 'slot.getSelectedSlot()')
+              s = s.replace('net.minecraft.client.render.RenderPhase', 'net.minecraft.client.render.RenderLayer')
+              s = s.replace('RenderPhase.class', 'RenderLayer.class')
               if s != original:
                   p.write_text(s, encoding='utf-8')
           PY
