@@ -6,12 +6,12 @@ import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(PlayerPositionLookS2CPacket.class)
-public interface IPlayerPositionLookS2CPacket {
+public abstract class IPlayerPositionLookS2CPacket {
     @Mutable
     @Accessor("yaw")
-    void setYaw(float yaw);
+    public abstract void setYaw(float yaw);
 
     @Mutable
     @Accessor("pitch")
-    void setPitch(float pitch);
+    public abstract void setPitch(float pitch);
 }
