@@ -1392,6 +1392,23 @@ jobs:
                   s = s.replace('return mc.getTextureManager().registerDynamicTexture("th-" + name + "-" + (int) MathUtility.random(0, 1000), new NativeImageBackedTexture(NativeImage.read(new FileInputStream(IMAGES_FOLDER + "/" + name + ".png"))));', 'Identifier id = Identifier.of("thunderhack", "dynamic/" + name + "-" + (int) MathUtility.random(0, 1000));\n            mc.getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> id.toString(), NativeImage.read(new FileInputStream(IMAGES_FOLDER + "/" + name + ".png"))));\n            return id;')
               if p.name == 'OptifineCapes.java':
                   s = s.replace('new NativeImageBackedTexture(parseCape(cape))', 'new NativeImageBackedTexture(() -> "optifine-cape", parseCape(cape))')
+              if p.name == 'Render2DEngine.java':
+                  marker = '    public static void renderGradientTexture(MatrixStack matrices, Texture texture,'
+                  overload = '''    public static void renderGradientTexture(MatrixStack matrices, Identifier texture, double x0, double y0, double width, double height, float u, float v, double regionWidth, double regionHeight, double textureWidth, double textureHeight, Color c1, Color c2, Color c3, Color c4) {
+          BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+          renderGradientTextureInternal(buffer, matrices, x0, y0, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight, c1, c2, c3, c4);
+          ThunderRenderLayers.guiTextured(texture).draw(buffer.end());
+      }
+
+'''
+                  if marker in s and 'MatrixStack matrices, Identifier texture' not in s:
+                      s = s.replace(marker, overload + marker)
+              if p.name == 'ClickGUI.java':
+                  s = re.sub(r'Render2DEngine\.renderTexture\(Render2DEngine\.from2D\(context\.getMatrices\(\)\),\s*mc\.getWindow\(\)\.getScaledWidth\(\) - image\.fileWidth \* imageAnimation\.getAnimationd\(\),\s*mc\.getWindow\(\)\.getScaledHeight\(\) - image\.fileHeight,\s*image\.fileWidth,\s*image\.fileHeight,\s*0, 0,\s*image\.fileWidth, image\.fileHeight, image\.fileWidth, image\.fileHeight\);',
+                             'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, image.file, (int) (mc.getWindow().getScaledWidth() - image.fileWidth * imageAnimation.getAnimationd()), mc.getWindow().getScaledHeight() - image.fileHeight, 0f, 0f, image.fileWidth, image.fileHeight, image.fileWidth, image.fileHeight);', s)
+              # All legacy DrawContext texture calls gain the GUI texture pipeline.
+              s = re.sub(r'context\.drawTexture\((?!net\.minecraft\.client\.gl\.RenderPipelines\.|RenderPipelines\.)([^,]+),',
+                         r'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, \1,', s)
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
