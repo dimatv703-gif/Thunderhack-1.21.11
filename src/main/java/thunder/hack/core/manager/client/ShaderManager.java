@@ -45,7 +45,7 @@ public class ShaderManager implements IManager {
                     processor.render(client.getFramebuffer(), ObjectAllocator.TRIVIAL);
                 } catch (RuntimeException exception) {
                     // A broken resource-pack shader must not stop world rendering.
-                    client.getLogger().error("ThunderHack post effect failed: " + task.shader(), exception);
+                    exception.printStackTrace();
                 }
             }
         }
@@ -73,7 +73,7 @@ public class ShaderManager implements IManager {
             if (loaded != null) processors.put(mode, loaded);
             return loaded;
         } catch (Exception exception) {
-            MinecraftClient.getInstance().getLogger().error("Could not load ThunderHack post effect " + id, exception);
+            exception.printStackTrace();
             return null;
         }
     }
