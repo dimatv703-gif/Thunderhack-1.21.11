@@ -1,34 +1,19 @@
 package thunder.hack.features.modules.render;
 
-import com.google.common.collect.Maps;
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.opengl.GlStateManager;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.OtherClientPlayerEntity;
-import net.minecraft.client.render.*;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRemoveS2CPacket;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 import org.joml.Vector4d;
 import thunder.hack.events.impl.PacketEvent;
 import thunder.hack.gui.font.FontRenderers;
-import thunder.hack.injection.accesors.IEntity;
 import thunder.hack.features.modules.Module;
 import thunder.hack.features.modules.misc.FakePlayer;
 import thunder.hack.setting.Setting;
 import thunder.hack.setting.impl.ColorSetting;
-import thunder.hack.utility.math.MathUtility;
 import thunder.hack.utility.render.Render2DEngine;
 import thunder.hack.utility.render.Render3DEngine;
 
@@ -36,6 +21,7 @@ import java.awt.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LogoutSpots extends Module {
     public LogoutSpots() {
@@ -47,40 +33,31 @@ public class LogoutSpots extends Module {
     private final Setting<Boolean> notifications = new Setting<>("Notifications", true);
     private final Setting<Boolean> ignoreBots = new Setting<>("IgnoreBots", true);
 
-    private final Map<UUID, PlayerEntity> playerCache = Maps.newConcurrentMap();
-    private final Map<UUID, PlayerEntity> logoutCache = Maps.newConcurrentMap();
+    private final Map<UUID, PlayerEntity> playerCache = new ConcurrentHashMap<>();
+    private final Map<UUID, PlayerEntity> logoutCache = new ConcurrentHashMap<>();
 
     @EventHandler
-    public void onPacketReceive(PacketEvent.Receive e) {
-        if (e.getPacket() instanceof PlayerListS2CPacket pac) {
-            if (pac.getActions().contains(PlayerListS2CPacket.Action.ADD_PLAYER)) {
-                for (PlayerListS2CPacket.Entry ple : pac.getPlayerAdditionEntries()) {
-                    for (UUID uuid : logoutCache.keySet()) {
-                        if (!uuid.equals(ple.profile().getId())) continue;
-                        PlayerEntity pl = logoutCache.get(uuid);
-                        if (ignoreBots.getValue() && isABot(pl)) continue;
-                        if (notifications.getValue())
-                            sendMessage(pl.getName().getString() + " logged back at  X: " + (int) pl.getX() + " Y: " + (int) pl.getY() + " Z: " + (int) pl.getZ());
-                        logoutCache.remove(uuid);
-                    }
-                }
+    public void onPacketReceive(PacketEvent.Receive event) {
+        if (event.getPacket() instanceof PlayerListS2CPacket packet
+                && packet.getActions().contains(PlayerListS2CPacket.Action.ADD_PLAYER)) {
+            for (PlayerListS2CPacket.Entry entry : packet.getPlayerAdditionEntries()) {
+                UUID id = entry.profile().id();
+                PlayerEntity player = logoutCache.remove(id);
+                if (player != null && (!ignoreBots.getValue() || !isABot(player)) && notifications.getValue())
+                    sendMessage(player.getName().getString() + " logged back at X: " + (int) player.getX()
+                            + " Y: " + (int) player.getY() + " Z: " + (int) player.getZ());
             }
             playerCache.clear();
         }
 
-        if (e.getPacket() instanceof PlayerRemoveS2CPacket pac) {
-            for (UUID uuid2 : pac.profileIds) {
-                for (UUID uuid : playerCache.keySet()) {
-                    if (!uuid.equals(uuid2)) continue;
-                    final PlayerEntity pl = playerCache.get(uuid);
-                    if (ignoreBots.getValue() && isABot(pl)) continue;
-                    if (pl != null) {
-                        if (notifications.getValue())
-                            sendMessage(pl.getName().getString() + " logged out at  X: " + (int) pl.getX() + " Y: " + (int) pl.getY() + " Z: " + (int) pl.getZ());
-                        if (!logoutCache.containsKey(uuid))
-                            logoutCache.put(uuid, pl);
-                    }
-                }
+        if (event.getPacket() instanceof PlayerRemoveS2CPacket packet) {
+            for (UUID id : packet.profileIds) {
+                PlayerEntity player = playerCache.get(id);
+                if (player == null || (ignoreBots.getValue() && isABot(player))) continue;
+                if (notifications.getValue())
+                    sendMessage(player.getName().getString() + " logged out at X: " + (int) player.getX()
+                            + " Y: " + (int) player.getY() + " Z: " + (int) player.getZ());
+                logoutCache.putIfAbsent(id, player);
             }
             playerCache.clear();
         }
@@ -95,105 +72,42 @@ public class LogoutSpots extends Module {
     @Override
     public void onUpdate() {
         for (PlayerEntity player : mc.world.getPlayers()) {
-            if (player == null || player.equals(mc.player)) continue;
-            playerCache.put(player.getGameProfile().getId(), player);
+            if (player != null && player != mc.player)
+                playerCache.put(player.getGameProfile().id(), player);
         }
     }
 
-    public void onRender3D(MatrixStack s) {
-        GlStateManager._enableBlend();
-        GlStateManager._disableDepthTest();
-        if (renderMode.is(RenderMode.Box)) RenderSystem.defaultBlendFunc();
-        else GlStateManager._blendFuncSeparate(770, 1, 1, 0);
-        for (UUID uuid : logoutCache.keySet()) {
-            final PlayerEntity data = logoutCache.get(uuid);
-            if (data != null) {
-                if (renderMode.is(RenderMode.Box)) {
-                    Render3DEngine.drawBoxOutline(data.getBoundingBox(), color.getValue().getColorObject(), 2);
-                } else {
-                    PlayerEntityModel modelPlayer = new PlayerEntityModel<>(new EntityRendererFactory.Context(
-                            mc.getEntityRenderDispatcher(), mc.getItemRenderer(),
-                            mc.getBlockRenderManager(), mc.getEntityRenderDispatcher().getHeldItemRenderer(),
-                            mc.getResourceManager(), mc.getLoadedEntityModels(), mc.textRenderer).getPart(EntityModelLayers.PLAYER), false);
-                    modelPlayer.getHead().scale(new Vector3f(-0.3f, -0.3f, -0.3f));
-
-                    renderEntity(s, data, modelPlayer, ((OtherClientPlayerEntity)data).getSkinTextures().texture(), color.getValue().getAlpha());
-                }
-            }
+    public void onRender3D(net.minecraft.client.util.math.MatrixStack matrices) {
+        for (PlayerEntity player : logoutCache.values()) {
+            if (player == null) continue;
+            // Box mode stays an outline; the two chams modes use a stronger double outline
+            // until the 1.21.11 entity render-state API can accept detached player states.
+            Render3DEngine.drawBoxOutline(player.getBoundingBox(), color.getValue().getColorObject(),
+                    renderMode.is(RenderMode.Box) ? 1.5f : 2.5f);
         }
-        GlStateManager._enableDepthTest();
-        GlStateManager._disableBlend();
     }
 
     public void onRender2D(DrawContext context) {
-        for (UUID uuid : logoutCache.keySet()) {
-            final PlayerEntity data = logoutCache.get(uuid);
-            if (data != null) {
-                Vec3d vector = new Vec3d(data.getX(), data.getY() + 2, data.getZ());
-                Vector4d position = null;
+        net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
+        for (PlayerEntity player : logoutCache.values()) {
+            if (player == null) continue;
+            Vec3d screen = Render3DEngine.worldSpaceToScreenSpace(player.getEntityPos().add(0, 2, 0));
+            if (screen.z <= 0 || screen.z >= 1) continue;
 
-                vector = Render3DEngine.worldSpaceToScreenSpace(new Vec3d(vector.x, vector.y, vector.z));
-                if (vector.z > 0 && vector.z < 1) {
-                    position = new Vector4d(vector.x, vector.y, vector.z, 0);
-                    position.x = Math.min(vector.x, position.x);
-                    position.y = Math.min(vector.y, position.y);
-                    position.z = Math.max(vector.x, position.z);
-                }
-
-                String string = data.getName().getString() + " " + String.format("%.1f", (data.getHealth() + data.getAbsorptionAmount())) + " X: " + (int) data.getX() + " " + " Z: " + (int) data.getZ();
-
-                if (position != null) {
-                    float diff = (float) (position.z - position.x) / 2;
-                    float textWidth = (FontRenderers.sf_bold.getStringWidth(string) * 1);
-                    float tagX = (float) ((position.x + diff - textWidth / 2) * 1);
-
-                    Render2DEngine.drawRect(context.getMatrices(), tagX - 2, (float) (position.y - 13f), textWidth + 4, 11, new Color(0x99000001, true));
-                    FontRenderers.sf_bold.drawString(context.getMatrices(), string, tagX, (float) position.y - 10, -1);
-                }
-            }
+            String label = player.getName().getString() + " " + String.format("%.1f", player.getHealth() + player.getAbsorptionAmount())
+                    + " X: " + (int) player.getX() + " Z: " + (int) player.getZ();
+            float width = FontRenderers.sf_bold.getStringWidth(label);
+            float x = (float) screen.x - width / 2f;
+            Render2DEngine.drawRect(matrices, x - 2, (float) screen.y - 13, width + 4, 11, new Color(0x99000001, true));
+            FontRenderers.sf_bold.drawString(matrices, label, x, (float) screen.y - 10, -1);
         }
     }
 
-    private void renderEntity(@NotNull MatrixStack matrices, @NotNull LivingEntity entity, @NotNull PlayerEntityModel<PlayerEntity> modelBase, Identifier texture, int alpha) {
-        modelBase.leftPants.visible = true;
-        modelBase.rightPants.visible = true;
-        modelBase.leftSleeve.visible = true;
-        modelBase.rightSleeve.visible = true;
-        modelBase.jacket.visible = true;
-        modelBase.hat.visible = true;
-
-        double x = entity.getX() - mc.getEntityRenderDispatcher().camera.getCameraPos().getX();
-        double y = entity.getY() - mc.getEntityRenderDispatcher().camera.getPos().getY();
-        double z = entity.getZ() - mc.getEntityRenderDispatcher().camera.getPos().getZ();
-        ((IEntity) entity).setPos(entity.getEntityPos());
-        matrices.push();
-        matrices.translate((float) x, (float) y, (float) z);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(MathUtility.rad(180 - entity.bodyYaw)));
-        prepareScale(matrices);
-        modelBase.animateModel((PlayerEntity) entity, entity.limbAnimator.getPos(), entity.limbAnimator.getSpeed(), Render3DEngine.getTickDelta());
-        float limbSpeed = Math.min(entity.limbAnimator.getSpeed(), 1f);
-        modelBase.setAngles((PlayerEntity) entity, entity.limbAnimator.getPos(), limbSpeed, entity.age, entity.headYaw - entity.bodyYaw, entity.getPitch());
-        modelBase.setAngles((PlayerEntity) entity,
-                entity.limbAnimator.getAnimationProgress(Render3DEngine.getTickDelta()),
-                Math.min(entity.limbAnimator.getAmplitude(Render3DEngine.getTickDelta()), 1f),
-                entity.age, entity.headYaw - entity.bodyYaw, entity.getPitch());
-        VertexConsumerProvider.Immediate consumers = mc.getBufferBuilders().getEntityVertexConsumers();
-        net.minecraft.client.render.VertexConsumer vertexConsumer = consumers.getBuffer(RenderLayer.getEntityTranslucent(texture));
-        modelBase.render(matrices, vertexConsumer, 15728880, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, color.getValue().getRawColor());
-        consumers.draw();
-        matrices.pop();
-    }
-
-    private static void prepareScale(@NotNull MatrixStack matrixStack) {
-        matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        matrixStack.scale(1.6f, 1.8f, 1.6f);
-        matrixStack.translate(0.0F, -1.501F, 0.0F);
-    }
-
-    private boolean isABot(PlayerEntity ent) {
-        return !ent.getUuid().equals(UUID.nameUUIDFromBytes(("OfflinePlayer:" + ent.getName().getString()).getBytes(StandardCharsets.UTF_8))) && ent instanceof OtherClientPlayerEntity
-                && (FakePlayer.fakePlayer == null || ent.getId() != FakePlayer.fakePlayer.getId())
-                && !ent.getName().getString().contains("-");
+    private boolean isABot(PlayerEntity entity) {
+        return !entity.getUuid().equals(UUID.nameUUIDFromBytes(("OfflinePlayer:" + entity.getName().getString()).getBytes(StandardCharsets.UTF_8)))
+                && entity instanceof OtherClientPlayerEntity
+                && (FakePlayer.fakePlayer == null || entity.getId() != FakePlayer.fakePlayer.getId())
+                && !entity.getName().getString().contains("-");
     }
 
     private enum RenderMode {
