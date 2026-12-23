@@ -78,14 +78,11 @@ public class JumpCircle extends Module {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
 
-        switch (mode.getValue()) {
-            case Portal -> RenderSystem.setShaderTexture(0, TextureStorage.bubble);
-            case Default -> RenderSystem.setShaderTexture(0, TextureStorage.default_circle);
-            case Custom ->
-                    RenderSystem.setShaderTexture(0, Objects.requireNonNullElse(custom, TextureStorage.default_circle));
-        }
-
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        Identifier circleTexture = switch (mode.getValue()) {
+            case Portal -> TextureStorage.bubble;
+            case Default -> TextureStorage.default_circle;
+            case Custom -> Objects.requireNonNullElse(custom, TextureStorage.default_circle);
+        };
         BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
         for (Circle c : circles) {
@@ -107,7 +104,7 @@ public class JumpCircle extends Module {
             stack.pop();
         }
 
-        Render2DEngine.endBuilding(buffer);
+        ThunderRenderLayers.guiTextured(circleTexture).draw(buffer.end());
         RenderSystem.disableBlend();
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         RenderSystem.enableDepthTest();
