@@ -228,7 +228,30 @@ jobs:
                                 'if (!positionInitialized) { lastPosX = mc.player.getX(); lastPosZ = mc.player.getZ(); positionInitialized = true; }\n        currentPlayerSpeed = (float) Math.hypot(mc.player.getX() - lastPosX, mc.player.getZ() - lastPosZ);\n        lastPosX = mc.player.getX(); lastPosZ = mc.player.getZ();')
                   s = s.replace('double x = mc.player.getX() - mc.player.prevX;\n        double z = mc.player.getZ() - mc.player.prevZ;',
                                 'if (!yawPositionInitialized) { yawPrevX = mc.player.getX(); yawPrevZ = mc.player.getZ(); yawPositionInitialized = true; }\n        double x = mc.player.getX() - yawPrevX;\n        double z = mc.player.getZ() - yawPrevZ;\n        yawPrevX = mc.player.getX(); yawPrevZ = mc.player.getZ();')
-                  s = s.replace('slot.getSelectedSlot()', 'slot.slot()')
+                  s = s.replace('slot.getSlot()', 'slot.slot()')
+              if p.name == 'DurabilityAlert.java':
+                  s = s.replace('for (ItemStack stack : player.getInventory().armor) {',
+                                'for (EquipmentSlot equipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {\n                    ItemStack stack = player.getEquippedStack(equipmentSlot);')
+                  s = s.replace('for (ItemStack stack : mc.player.getInventory().armor) {',
+                                'for (EquipmentSlot equipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {\n            ItemStack stack = mc.player.getEquippedStack(equipmentSlot);')
+                  if 'import net.minecraft.entity.EquipmentSlot;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
+              if p.name == 'PenisESP.java':
+                  s = s.replace('drawPenis(player, event.getMatrices(), size, forward);',
+                                'drawPenis(player, new MatrixStack(), size, forward);')
+                  s = s.replace('double x = entity.prevX + ((entity.getX() - entity.prevX) * Render3DEngine.getTickDelta());',
+                                'double x = entity.getLerpedPos(Render3DEngine.getTickDelta()).x;')
+                  s = s.replace('double y = entity.prevY + ((entity.getY() - entity.prevY) * Render3DEngine.getTickDelta());',
+                                'double y = entity.getLerpedPos(Render3DEngine.getTickDelta()).y;')
+                  s = s.replace('double z = entity.prevZ + ((entity.getZ() - entity.prevZ) * Render3DEngine.getTickDelta());',
+                                'double z = entity.getLerpedPos(Render3DEngine.getTickDelta()).z;')
+                  if 'import net.minecraft.client.util.math.MatrixStack;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.', 1)
+              if p.name == 'NotificationManager.java':
+                  s = s.replace('n.renderShaders(context.getMatrices(),', 'n.renderShaders(new MatrixStack(),')
+                  s = s.replace('n.render(context.getMatrices(),', 'n.render(new MatrixStack(),')
+                  if 'import net.minecraft.client.util.math.MatrixStack;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.', 1)
               if p.name == 'Core.java':
                   s = s.replace('float g = -(playerEntity.horizontalSpeed + (playerEntity.horizontalSpeed - playerEntity.prevHorizontalSpeed) * tickDelta);',
                                 'float g = -playerEntity.limbAnimator.getAmplitude(tickDelta);')
