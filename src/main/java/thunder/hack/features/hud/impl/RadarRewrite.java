@@ -87,7 +87,7 @@ public class RadarRewrite extends HudElement {
                         case Astolfo -> Render2DEngine.astolfo(false, 1).getRGB();
                     };
 
-                    Render2DEngine.drawTracerPointer(context, middleW + CRadius.getValue(), middleH - xOffset.getValue() + CRadius.getValue(), width.getValue() * 5F, tracerWidth.getValue(), down.getValue(), true, glow.getValue(), color);
+                    Render2DEngine.drawTracerPointer(Render2DEngine.from2D(context.getMatrices()), middleW + CRadius.getValue(), middleH - xOffset.getValue() + CRadius.getValue(), width.getValue() * 5F, tracerWidth.getValue(), down.getValue(), true, glow.getValue(), color);
 
                     context.getMatrices().translate(middleW + CRadius.getValue(), middleH + CRadius.getValue());
                     context.getMatrices().rotate((float) Math.toRadians(-yaw));
@@ -142,7 +142,7 @@ public class RadarRewrite extends HudElement {
         }
 
         if (!Objects.equals(direction, ""))
-            FontRenderers.getModulesRenderer().drawString(context, direction, (x - 2 + Math.cos((start - 15) * Math.PI / 180) * (radius / ry)), (y - 1 + Math.sin((start - 15) * Math.PI / 180) * (radius / rx)), -1);
+            FontRenderers.getModulesRenderer().drawString(Render2DEngine.from2D(context.getMatrices()), direction, (x - 2 + Math.cos((start - 15) * Math.PI / 180) * (radius / ry)), (y - 1 + Math.sin((start - 15) * Math.PI / 180) * (radius / rx)), -1);
     }
 
     public enum mode2 {
