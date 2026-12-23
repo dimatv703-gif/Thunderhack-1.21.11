@@ -158,7 +158,7 @@ jobs:
               s = s.replace('com.mojang.blaze3d.vertex.VertexFormats', 'net.minecraft.client.render.VertexFormats')
               s = s.replace('net.minecraft.client.gui.screen.LevelLoadingScreen', 'net.minecraft.client.gui.screen.ProgressScreen')
               s = s.replace('LevelLoadingScreen', 'ProgressScreen')
-              s = s.replace('net.minecraft.network.packet.s2c.play.ExperienceOrbSpawnS2CPacket;\n', '')
+              s = s.replace('import net.minecraft.network.packet.s2c.play.ExperienceOrbSpawnS2CPacket;\n', '')
               s = s.replace('if (e.getPacket() instanceof ExperienceOrbSpawnS2CPacket spawn)\n            processSpawnPacket(spawn.getId());\n\n', '')
               s = s.replace('net.minecraft.util.TypedActionResult', 'net.minecraft.util.ActionResult')
               s = s.replace('CallbackInfoReturnable<TypedActionResult<ItemStack>>', 'CallbackInfoReturnable<ActionResult>')
@@ -179,6 +179,30 @@ jobs:
               s = s.replace('sendPacket(new PickFromInventoryC2SPacket(slot));', 'mc.player.getInventory().swapSlotWithHotbar(slot);')
               if p.name == 'Module.java':
                   s = s.replace('message));', 'message), false);')
+              if p.name == 'ClientClickEvent.java':
+                  s = '''package thunder.hack.events.impl;
+
+          import net.minecraft.text.ClickEvent;
+
+          public class ClientClickEvent implements ClickEvent {
+              private final ClickEvent.Action action;
+              private final String value;
+
+              public ClientClickEvent(ClickEvent.Action action, String value) {
+                  this.action = action;
+                  this.value = value;
+              }
+
+              @Override
+              public ClickEvent.Action getAction() {
+                  return action;
+              }
+
+              public String value() {
+                  return value;
+              }
+          }
+          '''
               if 'ActionResult' in s and 'import net.minecraft.util.ActionResult;' not in s and 'import net.minecraft.util.*;' not in s:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.util.ActionResult;\nimport net.minecraft.', 1)
               if s != original:
