@@ -1054,6 +1054,24 @@ jobs:
                   s = s.replace('mc.world.getDimension().bedWorks()', 'mc.world.getRegistryKey().equals(net.minecraft.world.World.OVERWORLD)')
                   s = s.replace('net.minecraft.util.context.ContextParameterMap.EMPTY',
                                 'new net.minecraft.util.context.ContextParameterMap.Builder().build(new net.minecraft.util.context.ContextType.Builder().build())')
+              if p.name == 'Blink.java':
+                  s = s.replace('mc.player.getRecipeBook(), mc.player.lastSprinting, mc.player.isSneaking())',
+                                'mc.player.getRecipeBook(), mc.player.input)')
+                  s = s.replace('vel.getId()', 'vel.getEntityId()')
+              if p.name == 'Timer.java':
+                  s = s.replace('velo.getId()', 'velo.getEntityId()')
+              if p.name == 'UnHook.java':
+                  s = s.replace('SharedConstants.getGameVersion().isStable() ? Icons.RELEASE : Icons.SNAPSHOT', 'Icons.RELEASE')
+              if p.name == 'NoBob.java':
+                  s = s.replace('float g = -(mc.player.horizontalSpeed + (mc.player.horizontalSpeed - mc.player.prevHorizontalSpeed) * tickDelta);',
+                                'float g = -(float) mc.player.getVelocity().horizontalLength();')
+                  s = s.replace('float h = MathHelper.lerp(tickDelta, mc.player.prevStrideDistance, mc.player.strideDistance);',
+                                'float h = (float) mc.player.getVelocity().horizontalLength();')
+              if p.name == 'Chams.java':
+                  s = s.replace('if (LivingEntityRenderer.shouldFlipUpsideDown(pe)) {\n            m *= -1.0f;\n            k *= -1.0f;\n        }', '')
+                  s = s.replace('pe.limbAnimator.getSpeed(g)', 'pe.limbAnimator.getSpeed()')
+                  s = s.replace('pe.limbAnimator.getPos(g)', 'pe.limbAnimator.getAnimationProgress(g)')
+                  s = s.replace('abstractClientPlayerEntity.getFallFlyingTicks()', 'abstractClientPlayerEntity.getGlidingTicks()')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
