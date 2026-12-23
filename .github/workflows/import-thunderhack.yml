@@ -2488,6 +2488,30 @@ jobs:
           p.write_text(s, encoding="utf-8")
           PY
 
+      - name: Fix SweetBerryBush mixin and defer GuiScanner initialization
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("src/main/java")
+
+          p = root / "thunder/hack/injection/MixinSweetBerryBushBlock.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              if "import net.minecraft.entity.EntityCollisionHandler;" not in s:
+                  s = s.replace("import net.minecraft.entity.Entity;", "import net.minecraft.entity.Entity;\\nimport net.minecraft.entity.EntityCollisionHandler;")
+              s = s.replace("Entity entity, CallbackInfo ci)", "Entity entity, EntityCollisionHandler handler, boolean bool, CallbackInfo ci)")
+              p.write_text(s, encoding="utf-8")
+
+          p = root / "thunder/hack/features/modules/misc/NoCommentExploit.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = s.replace("private GuiScanner gui = new GuiScanner();",
+                            "private GuiScanner gui;\\n\\n    private GuiScanner getGui() {\\n        if (gui == null) gui = new GuiScanner();\\n        return gui;\\n    }")
+              s = s.replace("mc.setScreen(gui);", "mc.setScreen(getGui());")
+              s = s.replace("gui.consoleout.add(", "getGui().consoleout.add(")
+              p.write_text(s, encoding="utf-8")
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
