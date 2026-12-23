@@ -16,6 +16,7 @@ sourceSets {
     main {
         java {
             exclude 'thunder/hack/utility/render/shaders/satin/**'
+            exclude 'thunder/hack/utility/render/shaders/*.java'
             exclude 'thunder/hack/injection/JsonEffectGlShaderMixin.java'
             exclude 'thunder/hack/injection/MixinCoreShader.java'
             exclude 'thunder/hack/injection/MixinShaderEffect.java'
