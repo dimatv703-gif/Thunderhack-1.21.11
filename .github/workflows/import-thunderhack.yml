@@ -2588,6 +2588,20 @@ jobs:
           p.write_text(s, encoding="utf-8")
           PY
 
+      - name: Fix TridentItem return callback for 1.21.11
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('src/main/java/thunder/hack/injection/MixinTridentItem.java')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace(
+              'int remainingUseTicks, CallbackInfo ci) {',
+              'int remainingUseTicks, CallbackInfoReturnable<ItemStack> cir) {'
+          )
+          s = s.replace('                ci.cancel();', '                cir.cancel();')
+          p.write_text(s, encoding='utf-8')
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
