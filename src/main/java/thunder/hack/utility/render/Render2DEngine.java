@@ -323,7 +323,7 @@ public class Render2DEngine {
         }
 
         setupRender();
-        GlStateManager._blendFunc(770, 771);
+        GlStateManager._blendFuncSeparate(770, 771, 0, 1);
         renderGradientTexture(matrices, shadowCache1.get(identifier).id, x, y, width, height, 0, 0, width, height, width, height, color1, color2, color3, color4);
         endRender();
     }
@@ -342,7 +342,7 @@ public class Render2DEngine {
         try {
             ByteBuffer data = BufferUtils.createByteBuffer(content.length).put(content);
             data.flip();
-            NativeImageBackedTexture tex = new NativeImageBackedTexture(NativeImage.read(data));
+            NativeImageBackedTexture tex = new NativeImageBackedTexture(() -> i.getId().toString(), NativeImage.read(data));
             mc.execute(() -> mc.getTextureManager().registerTexture(i.getId(), tex));
         } catch (Exception ignored) {
         }
@@ -480,7 +480,7 @@ public class Render2DEngine {
 
     public static void setupRender() {
         GlStateManager._enableBlend();
-        GlStateManager._blendFunc(770, 771);
+        GlStateManager._blendFuncSeparate(770, 771, 0, 1);
         
     }
 
@@ -540,7 +540,7 @@ public class Render2DEngine {
 
 
     public static void endRender() {
-        GlStateManager._blendFunc(770, 771);
+        GlStateManager._blendFuncSeparate(770, 771, 0, 1);
         GlStateManager._disableBlend();
         
     }
@@ -778,7 +778,7 @@ public class Render2DEngine {
 
     public static void drawStar(MatrixStack matrices, Color c, float scale) {
         setupRender();
-        GlStateManager._blendFunc(770, 771);
+        GlStateManager._blendFuncSeparate(770, 771, 0, 1);
         
         
         Render2DEngine.renderGradientTexture(matrices, 0, 0, scale, scale, 0, 0, 128, 128, 128, 128, c, c, c, c);
@@ -787,7 +787,7 @@ public class Render2DEngine {
 
     public static void drawHeart(MatrixStack matrices, Color c, float scale) {
         setupRender();
-        GlStateManager._blendFunc(770, 771);
+        GlStateManager._blendFuncSeparate(770, 771, 0, 1);
         
         
         Render2DEngine.renderGradientTexture(matrices, 0, 0, scale, scale, 0, 0, 128, 128, 128, 128, c, c, c, c);
@@ -796,7 +796,7 @@ public class Render2DEngine {
 
     public static void drawBloom(MatrixStack matrices, Color c, float scale) {
         setupRender();
-        GlStateManager._blendFunc(770, 771);
+        GlStateManager._blendFuncSeparate(770, 771, 0, 1);
         
         
         Render2DEngine.renderGradientTexture(matrices, 0, 0, scale, scale, 0, 0, 128, 128, 128, 128, c, c, c, c);
@@ -805,7 +805,7 @@ public class Render2DEngine {
 
     public static void drawBubble(MatrixStack matrices, float angle, float factor) {
         setupRender();
-        GlStateManager._blendFunc(770, 771);
+        GlStateManager._blendFuncSeparate(770, 771, 0, 1);
         
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(angle));
         float scale = factor * 2f;
