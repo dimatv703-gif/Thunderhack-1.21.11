@@ -2359,6 +2359,25 @@ jobs:
           }
           EOF
 
+      - name: Complete entity velocity packet API
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('src/main/java')
+          for p in root.rglob('*.java'):
+              s = p.read_text(encoding='utf-8')
+              s = s.replace('((ISPacketEntityVelocity) velocity)', '((ISPacketEntityVelocity) (Object) velocity)')
+              p.write_text(s, encoding='utf-8')
+          p = root / 'thunder/hack/injection/accesors/ISPacketEntityVelocity.java'
+          s = p.read_text(encoding='utf-8')
+          if 'setVelocity(net.minecraft.util.math.Vec3d velocity)' not in s:
+              s = s.replace('import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;',
+                            'import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;\nimport net.minecraft.util.math.Vec3d;')
+              s = s.replace('    @Mutable\n    @Accessor("velocityX")',
+                            '    @Mutable\n    @Accessor("velocity")\n    public abstract void setVelocity(Vec3d velocity);\n\n    @Mutable\n    @Accessor("velocityX")')
+          p.write_text(s, encoding='utf-8')
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
