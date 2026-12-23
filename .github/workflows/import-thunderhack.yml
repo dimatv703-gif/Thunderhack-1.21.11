@@ -44,6 +44,15 @@ jobs:
       - name: Configure Minecraft 1.21.11 toolchain
         run: |
           sed -i "s/version '1.7-SNAPSHOT'/version '1.14.1'/" build.gradle
+          python3 - <<'PY'
+          p = 'build.gradle'
+          s = open(p, encoding='utf-8').read()
+          if "id 'java'" not in s:
+              s = s.replace("id 'maven-publish'", "id 'maven-publish'\\n\\tid 'java'")
+          s = s.replace("sourceCompatibility = JavaVersion.VERSION_21\\ntargetCompatibility = JavaVersion.VERSION_21",
+                        "java {\\n\\tsourceCompatibility = JavaVersion.VERSION_21\\n\\ttargetCompatibility = JavaVersion.VERSION_21\\n}")
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
           cat > gradle.properties <<'EOF'
           org.gradle.jvmargs=-Xmx5G
           org.gradle.parallel=true
