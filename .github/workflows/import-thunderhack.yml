@@ -209,6 +209,12 @@ jobs:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
               if p.name == 'ILivingEntity.java':
                   s = s.replace('    @Accessor("lastAttackedTicks")\n    int getLastAttackedTicks();', '    @Accessor("lastAttackedTicks")\n    int getLastAttackedTicks();\n\n    @Accessor("lastAttackedTicks")\n    void setLastAttackedTicks(int ticks);')
+              if p.name == 'PlayerManager.java':
+                  s = s.replace('if (event.getPacket() instanceof UpdateSelectedSlotS2CPacket slot) {\n            switchTimer.reset();\n            serverSideSlot = slot.getSelectedSlot();',
+                                'if (event.getPacket() instanceof UpdateSelectedSlotS2CPacket slot) {\n            switchTimer.reset();\n            serverSideSlot = slot.slot();')
+              if p.name == 'AutoTotem.java':
+                  s = s.replace('import thunder.hack.injection.accesors.IMinecraftClient;',
+                                'import thunder.hack.injection.accesors.IMinecraftClient;\nimport thunder.hack.injection.accesors.ILivingEntity;')
               if p.name == 'AutoTotem.java':
                   s = s.replace('Managers.ASYNC.run(() -> mc.player.getInventory().getSelectedSlot() = prevSlot, 300);',
                                 'Managers.ASYNC.run(() -> mc.player.getInventory().setSelectedSlot(prevSlot), 300);')
@@ -253,6 +259,36 @@ jobs:
                   if 'import net.minecraft.client.util.math.MatrixStack;' not in s:
                       s = s.replace('import net.minecraft.', 'import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.', 1)
               if p.name == 'Core.java':
+                  s = s.replace('RenderSystem.setShaderColor(1f, 1f, 1f, alpha);', '')
+                  s = s.replace('e.drawTexture(TextureStorage.skull, xPos, yPos, 0, 0, 300, 300, 300, 300);',
+                                'e.drawTexture(RenderPipelines.GUI_TEXTURED, TextureStorage.skull, xPos, yPos, 0f, 0f, 300, 300, 300, 300, 300, 300, ((int) (alpha * 255) << 24) | 0x00ffffff);')
+                  s = s.replace('RenderSystem.setShaderColor(1f, 1f, 1f, 1f);', '')
+                  s = s.replace('RenderSystem.setShaderColor(1F, 1F, 1F, 1F);', '')
+                  s = s.replace('e.getMatrices().translate(xOffset, yOffset, 0.0F);', 'e.getMatrices().translate(xOffset, yOffset);')
+                  s = s.replace('e.getMatrices().translate(-xOffset, -yOffset, 0.0F);', 'e.getMatrices().translate(-xOffset, -yOffset);')
+                  s = s.replace('e.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(yaw));', 'e.getMatrices().rotate((float) Math.toRadians(yaw));')
+                  s = s.replace('e.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-yaw));', 'e.getMatrices().rotate((float) Math.toRadians(-yaw));')
+                  s = s.replace('Render2DEngine.drawTracerPointer(e.getMatrices(),', 'Render2DEngine.drawTracerPointer(new MatrixStack(),')
+                  s = s.replace('FontRenderers.modules.drawCenteredString(e.getMatrices(),', 'FontRenderers.modules.drawCenteredString(new MatrixStack(),')
+                  if 'import net.minecraft.client.render.RenderPipelines;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.render.RenderPipelines;\nimport net.minecraft.', 1)
+                  if 'import net.minecraft.client.util.math.MatrixStack;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.', 1)
+              if p.name == 'DurabilityAlert.java':
+                  s = s.replace('FontRenderers.sf_bold.drawCenteredString(context.getMatrices(),',
+                                'FontRenderers.sf_bold.drawCenteredString(new MatrixStack(),')
+                  s = s.replace('RenderSystem.setShaderColor(c1.getRed() / 255f, c1.getGreen() / 255f, c1.getBlue() / 255f, 1f);', '')
+                  s = s.replace('context.drawTexture(TextureStorage.brokenShield, (int) (mc.getWindow().getScaledWidth() / 2f - 40), (int) (mc.getWindow().getScaledHeight() / 3f - 120), 80, 80, 0, 0, 80, 80, 80, 80);',
+                                'context.drawTexture(RenderPipelines.GUI_TEXTURED, TextureStorage.brokenShield, (int) (mc.getWindow().getScaledWidth() / 2f - 40), (int) (mc.getWindow().getScaledHeight() / 3f - 120), 0f, 0f, 80, 80, 80, 80, 80, 80, 0xFFFFFF00);')
+                  s = s.replace('RenderSystem.setShaderColor(1f, 1f, 1f, 1f);', '')
+                  if 'import net.minecraft.client.render.RenderPipelines;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.render.RenderPipelines;\nimport net.minecraft.', 1)
+                  if 'import net.minecraft.client.util.math.MatrixStack;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.', 1)
+              if p.name == 'HudElement.java':
+                  s = s.replace('Render2DEngine.drawRound(context.getMatrices(),', 'Render2DEngine.drawRound(new MatrixStack(),')
+                  if 'import net.minecraft.client.util.math.MatrixStack;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.', 1)
                   s = s.replace('float g = -(playerEntity.horizontalSpeed + (playerEntity.horizontalSpeed - playerEntity.prevHorizontalSpeed) * tickDelta);',
                                 'float g = -playerEntity.limbAnimator.getAmplitude(tickDelta);')
                   s = s.replace('float h = MathHelper.lerp(tickDelta, playerEntity.prevStrideDistance, playerEntity.strideDistance);',
