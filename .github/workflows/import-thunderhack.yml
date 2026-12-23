@@ -1273,6 +1273,22 @@ jobs:
                   s = s.replace('mc.player.getInventory().main', 'mc.player.getInventory().getMainStacks()')
               if p.name == 'Burrow.java':
                   s = s.replace('rEntity.getPos()', 'new Vec3d(rEntity.getX(), rEntity.getY(), rEntity.getZ())')
+              if p.name == 'HelpCommand.java':
+                  s = s.replace('command.getDescription()\n                        ));', 'command.getDescription()\n                        ), false);')
+              if p.name == 'HorseSpeedCommand.java':
+                  s = s.replace('if (!horse.isSaddled())',
+                                'if (horse.getEquippedStack(net.minecraft.entity.EquipmentSlot.SADDLE).isEmpty())')
+              if p.name == 'LoginCommand.java':
+                  s = s.replace('new Session(name, Uuids.getOfflinePlayerUuid(name), "", Optional.empty(), Optional.empty(), Session.AccountType.MOJANG)',
+                                'new Session(name, Uuids.getOfflinePlayerUuid(name), "", Optional.empty(), Optional.empty())')
+              if p.name == 'Burrow.java':
+                  s = s.replace('new PlayerMoveC2SPacket.LookAndOnGround(r[0], r[1], onGround.getValue())',
+                                'new PlayerMoveC2SPacket.LookAndOnGround(r[0], r[1], onGround.getValue(), false)')
+                  s = s.replace('rEntity.getPos()', 'new Vec3d(rEntity.getX(), rEntity.getY(), rEntity.getZ())')
+              if p.name == 'PopChams.java':
+                  s = s.replace('new EntityRendererFactory.Context(mc.getEntityRenderDispatcher(), mc.getItemRenderer(), mc.getBlockRenderManager(), mc.getEntityRenderDispatcher().getHeldItemRenderer(), mc.getResourceManager(), mc.getLoadedEntityModels(), mc.textRenderer).getPart(EntityModelLayers.PLAYER)',
+                                'mc.getLoadedEntityModels().getModelPart(EntityModelLayers.PLAYER)')
+                  s = s.replace('RenderSystem.setShaderTexture(0, texture);', '')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
