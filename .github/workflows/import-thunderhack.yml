@@ -1,4 +1,4 @@
-name: Import ThunderHack Recode and build 1.21.11
+name: Import ThunderHack Recode and build 1.21.11 # server-side source import
 
 on:
   push:
