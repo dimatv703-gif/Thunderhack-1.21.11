@@ -1220,6 +1220,59 @@ jobs:
                   s = s.replace('mc.player.getInventory().main', 'mc.player.getInventory().getMainStacks()')
               if p.name == 'AbstractCategory.java':
                   s = s.replace('    public void init() {', '    protected int lastX, lastY;\n\n    public void init() {')
+              if p.name == 'GuiMove.java':
+                  s = s.replace('click.getActionType()', 'click.actionType()')
+              if p.name in ('HudEditorGui.java', 'ThunderGui.java'):
+                  s = s.replace('public boolean mouseClicked(double mouseX, double mouseY, int button)',
+                                'public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled)')
+                  s = s.replace('public boolean mouseClicked(double mouseX, double mouseY, int clickedButton)',
+                                'public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled)')
+                  marker = 'public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {'
+                  s = s.replace(marker, marker + '\n        double mouseX = click.x();\n        double mouseY = click.y();\n        int button = click.button();\n        int clickedButton = click.button();')
+                  s = s.replace('super.mouseClicked(mouseX, mouseY, button)', 'super.mouseClicked(click, doubled)')
+                  s = s.replace('super.mouseClicked(mouseX, mouseY, clickedButton)', 'super.mouseClicked(click, doubled)')
+                  s = s.replace('public boolean mouseReleased(double mouseX, double mouseY, int button)',
+                                'public boolean mouseReleased(net.minecraft.client.gui.Click click)')
+                  marker = 'public boolean mouseReleased(net.minecraft.client.gui.Click click) {'
+                  s = s.replace(marker, marker + '\n        double mouseX = click.x();\n        double mouseY = click.y();\n        int button = click.button();')
+                  s = s.replace('super.mouseReleased(mouseX, mouseY, button)', 'super.mouseReleased(click)')
+                  s = s.replace('public boolean keyPressed(int keyCode, int scanCode, int modifiers)',
+                                'public boolean keyPressed(net.minecraft.client.input.KeyInput input)')
+                  marker = 'public boolean keyPressed(net.minecraft.client.input.KeyInput input) {'
+                  s = s.replace(marker, marker + '\n        int keyCode = input.key();\n        int scanCode = input.scancode();\n        int modifiers = input.modifiers();')
+                  s = s.replace('super.keyPressed(keyCode, scanCode, modifiers)', 'super.keyPressed(input)')
+              if p.name == 'GuiScanner.java':
+                  marker = 'public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {'
+                  s = s.replace(marker, marker + '\n        double mouseX = click.x();\n        double mouseY = click.y();\n        int button = click.button();')
+              if p.name == 'ThunderGui.java':
+                  s = s.replace('components.render(context.getMatrices(), mouseX, mouseY)',
+                                'components.render(Render2DEngine.from2D(context.getMatrices()), mouseX, mouseY)')
+                  s = s.replace('category.render(context.getMatrices(), mouseX, mouseY)',
+                                'category.render(Render2DEngine.from2D(context.getMatrices()), mouseX, mouseY)')
+                  s = s.replace('element.render(context.getMatrices(), mouseX, mouseY, partialTicks)',
+                                'element.render(Render2DEngine.from2D(context.getMatrices()), mouseX, mouseY, partialTicks)')
+              if p.name == 'FriendComponent.java':
+                  s = s.replace('head = MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("th-heads-" + name, nIBT);',
+                                'Identifier headId = Identifier.of("thunderhack", "heads/" + name);\n                MinecraftClient.getInstance().getTextureManager().registerTexture(headId, nIBT);\n                head = headId;')
+                  s = s.replace('new NativeImageBackedTexture(parseHead(Head))',
+                                'new NativeImageBackedTexture(() -> "th-heads", parseHead(Head))')
+                  s = s.replace('context.drawTexture(Objects.requireNonNullElse(head, TextureStorage.crackedSkin), posX + 10, posY + 3, 0, 0, 22, 22, 22, 22);',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, Objects.requireNonNullElse(head, TextureStorage.crackedSkin), posX + 10, posY + 3, 0f, 0f, 22, 22, 22, 22);')
+              if p.name == 'PopChams.java':
+                  s = s.replace('mc.getEntityModelLoader()', 'mc.getLoadedEntityModels()')
+                  s = re.sub(r'new EntityRendererFactory\\.Context\\(mc\\.getEntityRenderDispatcher\\(\\), mc\\.getItemRenderer\\(\\), mc\\.getBlockRenderManager\\(\\), mc\\.getEntityRenderDispatcher\\(\\)\\.getHeldItemRenderer\\(\\), mc\\.getResourceManager\\(\\), mc\\.getLoadedEntityModels\\(\\), mc\\.textRenderer\\)\\.getPart\\(EntityModelLayers\\.PLAYER\\)',
+                             'mc.getLoadedEntityModels().getModelPart(EntityModelLayers.PLAYER)', s)
+                  s = s.replace('RenderSystem.setShaderTexture(0, texture);',
+                                'mc.getTextureManager().getTexture(texture).getGlTexture().bind(0);')
+              if p.name == 'AutoTool.java':
+                  s = s.replace('mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH))',
+                                'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH.getKey())')
+              if p.name == 'LoginCommand.java':
+                  s = s.replace('        mc.getGameProfile().getProperties().clear();', '')
+              if p.name == 'KitCommand.java':
+                  s = s.replace('mc.player.getInventory().main', 'mc.player.getInventory().getMainStacks()')
+              if p.name == 'Burrow.java':
+                  s = s.replace('rEntity.getPos()', 'new Vec3d(rEntity.getX(), rEntity.getY(), rEntity.getZ())')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
