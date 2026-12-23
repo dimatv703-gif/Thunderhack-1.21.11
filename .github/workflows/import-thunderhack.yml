@@ -1,77 +1,39 @@
-name: Import ThunderHack Recode and build 1.21.11 # server-side source import
-
-on:
-  push:
-    branches: [main, master]
-    paths:
-      - ".github/workflows/import-thunderhack.yml"
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  import-and-build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout target repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Download original ThunderHack Recode
+      - name: Migrate item equipment component API
         run: |
-          git clone https://github.com/Pan4ur/ThunderHack-Recode.git /tmp/thunderhack
-          cd /tmp/thunderhack
-          git checkout 49c76bcc5a5e4fbd12b06305c09f0c8fb76c510b
-
-      - name: Import original source and assets
-        run: |
-          rm -rf src
-          cp -a /tmp/thunderhack/src ./src
-          cp /tmp/thunderhack/LICENSE ./LICENSE
-          cp /tmp/thunderhack/README.md ./README.md
-          cp /tmp/thunderhack/gradlew ./gradlew
-          cp /tmp/thunderhack/gradlew.bat ./gradlew.bat
-          mkdir -p gradle/wrapper
-          cp /tmp/thunderhack/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/
-          cp /tmp/thunderhack/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/
-          cp /tmp/thunderhack/settings.gradle ./settings.gradle
-          cp /tmp/thunderhack/build.gradle ./build.gradle
-          cp /tmp/thunderhack/gradle.properties ./gradle.properties
-          if [ -d /tmp/thunderhack/assets ]; then cp -a /tmp/thunderhack/assets ./assets; fi
-
-      - name: Configure Minecraft 1.21.11 toolchain
-        run: |
-          sed -i "s/version '1.7-SNAPSHOT'/version '1.14.1'/" build.gradle
           python3 - <<'PY'
-          p = 'build.gradle'
-          s = open(p, encoding='utf-8').read()
-          nl = chr(10)
-          tab = chr(9)
-          if "id 'java'" not in s:
-              s = s.replace("id 'maven-publish'", "id 'maven-publish'" + nl + tab + "id 'java'")
-          old = "sourceCompatibility = JavaVersion.VERSION_21" + nl + "targetCompatibility = JavaVersion.VERSION_21"
-          new = "java {" + nl + tab + "sourceCompatibility = JavaVersion.VERSION_21" + nl + tab + "targetCompatibility = JavaVersion.VERSION_21" + nl + "}"
-          s = s.replace(old, new)
-          s = s.replace('archivesBaseName = project.archives_base_name', 'base {' + nl + tab + 'archivesName = project.archives_base_name' + nl + '}')
-          s = s.replace('project.archivesBaseName', 'project.archives_base_name')
-          open(p, 'w', encoding='utf-8').write(s)
+          from pathlib import Path
+          import re
+          root = Path('src/main/java')
+          for p in root.rglob('*.java'):
+              s = p.read_text(encoding='utf-8')
+              original = s
+              s = s.replace('import net.minecraft.item.ArmorItem;\n', '')
+              s = s.replace('import net.minecraft.item.ElytraItem;\n', '')
+              s = s.replace('import net.minecraft.item.PickaxeItem;\n', '')
+              s = s.replace('import net.minecraft.item.SwordItem;\n', '')
+              if 'DataComponentTypes.EQUIPPABLE' in s and 'import net.minecraft.component.DataComponentTypes;' not in s:
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\nimport net.minecraft.', 1)
+              if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
+              s = re.sub(r'\(([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+\) && \w+\.getSlotType\(\) == EquipmentSlot\.HEAD', r'\1.get(DataComponentTypes.EQUIPPABLE) != null && \1.get(DataComponentTypes.EQUIPPABLE).slot() == EquipmentSlot.HEAD', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem(?: \w+)?', r'\1.contains(DataComponentTypes.EQUIPPABLE)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ElytraItem', r'\1.isOf(Items.ELYTRA)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof PickaxeItem(?: \w+)?', r'\1.isIn(ItemTags.PICKAXES)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof SwordItem(?: \w+)?', r'\1.isIn(ItemTags.SWORDS)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \(.*?\) : 0', '0', s)
+              s = re.sub(r'ElytraItem\.isUsable\((\w+)\)', r'(\1.getDamage() < \1.getMaxDamage() - 1)', s)
+              s = s.replace('(is.contains(DataComponentTypes.EQUIPPABLE) armorItem ? 0 : 0) + prot', 'prot')
+              s = s.replace('mc.player.sendMessage(Text.of(', 'mc.player.sendMessage(Text.of(')
+              s = re.sub(r'mc\.player\.sendMessage\((Text\.of\(.*\))\);', r'mc.player.sendMessage(\1, false);', s)
+              s = s.replace('net.minecraft.client.gui.screen.DownloadingTerrainScreen', 'net.minecraft.client.gui.screen.LevelLoadingScreen')
+              s = s.replace('DownloadingTerrainScreen', 'LevelLoadingScreen')
+              if s != original:
+                  p.write_text(s, encoding='utf-8')
           PY
-          cat > gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx5G
-          org.gradle.parallel=true
-          minecraft_version=1.21.11
-          yarn_mappings=1.21.11+build.3
-          loader_version=0.18.1
-          mod_version=1.8-1.21.11
-          maven_group=thunder.hack
-          archives_base_name=thunderhack
-          orbit_version=0.2.3
-          netty_version=4.1.90.Final
-          fabric_version=0.141.1+1.21.11
-          EOF
-          sed -i 's#gradle-8.8-bin.zip#gradle-9.2.1-bin.zip#' gradle/wrapper/gradle-wrapper.properties
+
+es
           python3 - <<'PY'
           import json
           p='src/main/resources/fabric.mod.json'
@@ -131,14 +93,18 @@ jobs:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\nimport net.minecraft.', 1)
               if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem', r'\1.contains(DataComponentTypes.EQUIPPABLE)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ElytraItem', r'\1.isOf(Items.ELYTRA)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof PickaxeItem', r'\1.isIn(ItemTags.PICKAXES)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof SwordItem', r'\1.isIn(ItemTags.SWORDS)', s)
               s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getProtection\(\) : 0', '0', s)
+              s = re.sub(r'\(([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+\) && \w+\.getSlotType\(\) == EquipmentSlot\.HEAD', r'\1.get(DataComponentTypes.EQUIPPABLE) != null && \1.get(DataComponentTypes.EQUIPPABLE).slot() == EquipmentSlot.HEAD', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem(?: \w+)?', r'\1.contains(DataComponentTypes.EQUIPPABLE)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ElytraItem', r'\1.isOf(Items.ELYTRA)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof PickaxeItem(?: \w+)?', r'\1.isIn(ItemTags.PICKAXES)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof SwordItem(?: \w+)?', r'\1.isIn(ItemTags.SWORDS)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \(.*?\) : 0', '0', s)
               s = re.sub(r'ElytraItem\.isUsable\((\w+)\)', r'(\1.getDamage() < \1.getMaxDamage() - 1)', s)
-              s = s.replace('(armorItem.getProtection() + (int) Math.ceil(armorItem.getToughness())) * 10', '0')
+              s = s.replace('(is.contains(DataComponentTypes.EQUIPPABLE) armorItem ? 0 : 0) + prot', 'prot')
+              s = s.replace('mc.player.sendMessage(Text.of(', 'mc.player.sendMessage(Text.of(')
+              s = re.sub(r'mc\.player\.sendMessage\((Text\.of\(.*\))\);', r'mc.player.sendMessage(\1, false);', s)
               s = s.replace('net.minecraft.client.gui.screen.DownloadingTerrainScreen', 'net.minecraft.client.gui.screen.LevelLoadingScreen')
               s = s.replace('DownloadingTerrainScreen', 'LevelLoadingScreen')
               if s != original:
