@@ -1398,7 +1398,7 @@ jobs:
           BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
           renderGradientTextureInternal(buffer, matrices, x0, y0, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight, c1, c2, c3, c4);
           ThunderRenderLayers.guiTextured(texture).draw(buffer.end());
-      }
+          }
 
                   '''
                   if marker in s and 'MatrixStack matrices, Identifier texture' not in s:
