@@ -105,6 +105,15 @@ jobs:
           find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
             -e 's|net.minecraft.client.util.SkinTextures|net.minecraft.entity.player.SkinTextures|g'
 
+      - name: Migrate item display and render model type names
+        run: |
+          find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
+            -e 's|net.minecraft.client.render.model.json.ModelTransformationMode|net.minecraft.item.ItemDisplayContext|g' \
+            -e 's/ModelTransformationMode/ItemDisplayContext/g' \
+            -e 's|net.minecraft.particle.EntityEffectParticleEffect|net.minecraft.particle.TintedParticleEffect|g' \
+            -e 's/EntityEffectParticleEffect/TintedParticleEffect/g' \
+            -e 's/PlayerEntityModel<PlayerEntity>/PlayerEntityModel/g'
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
