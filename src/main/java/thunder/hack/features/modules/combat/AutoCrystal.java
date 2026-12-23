@@ -348,7 +348,7 @@ public class AutoCrystal extends Module {
             processSpawnPacket(spawn.getEntityId());
 
         if (e.getPacket() instanceof EntitySpawnS2CPacket spawn)
-            processSpawnPacket(spawn.getId());
+            processSpawnPacket(spawn.getEntityId());
 
         if (e.getPacket() instanceof ExplosionS2CPacket explosion) {
             for (Entity ent : Lists.newArrayList(mc.world.getEntities()))
@@ -370,7 +370,7 @@ public class AutoCrystal extends Module {
 
             if (sequential.is(Sequential.Strong) && placeTimer.passedTicks(facePlacing ? lowPlaceDelay.getValue() : placeDelay.getValue())) {
                 Managers.ASYNC.run(()-> {
-                    calcPosition(placeRange.getValue(), mc.player.getPos());
+                    calcPosition(placeRange.getValue(), mc.player.getEntityPos());
                     if (bestPosition != null) placeCrystal(bestPosition, false, true);
                 });
             }
@@ -389,10 +389,10 @@ public class AutoCrystal extends Module {
             // Shitty Matrix (forcemine) OK
             // Grim (mio test server) OK
 
-            Vec3d vec = !rotate.getValue().needSeparate() ? (bestPosition == null ? bestCrystal.getPos() : rotate.getValue().getVector(bestPosition)) : (rotationVec.hitVec() == null ? rotationVec.vec() : rotate.getValue().getVector(rotationVec.hitVec()));
+            Vec3d vec = !rotate.getValue().needSeparate() ? (bestPosition == null ? bestCrystal.getEntityPos() : rotate.getValue().getVector(bestPosition)) : (rotationVec.hitVec() == null ? rotationVec.vec() : rotate.getValue().getVector(rotationVec.hitVec()));
 
             float yawDelta = wrapDegrees((float) wrapDegrees(Math.toDegrees(Math.atan2(vec.z - mc.player.getZ(), (vec.x - mc.player.getX()))) - 90) - rotationYaw);
-            float pitchDelta = ((float) (-Math.toDegrees(Math.atan2(vec.y - (mc.player.getPos().y + mc.player.getEyeHeight(mc.player.getPose())), Math.sqrt(Math.pow((vec.x - mc.player.getX()), 2) + Math.pow(vec.z - mc.player.getZ(), 2))))) - rotationPitch);
+            float pitchDelta = ((float) (-Math.toDegrees(Math.atan2(vec.y - (mc.player.getEntityPos().y + mc.player.getEyeHeight(mc.player.getPose())), Math.sqrt(Math.pow((vec.x - mc.player.getX()), 2) + Math.pow(vec.z - mc.player.getZ(), 2))))) - rotationPitch);
 
 
             float angleToRad = (float) Math.toRadians(27 * (mc.player.age % 30));
@@ -634,7 +634,7 @@ public class AutoCrystal extends Module {
         if (!cr.isAlive()) return false;
 
         float damage = ExplosionUtility.getAutoCrystalDamage(cr.getEntityPos(), target, getPredictTicks(), false);
-        float selfDamage = ExplosionUtility.getSelfExplosionDamage(cr.getPos(), getSelfPredictTicks(), false);
+        float selfDamage = ExplosionUtility.getSelfExplosionDamage(cr.getEntityPos(), getSelfPredictTicks(), false);
 
         boolean overrideDamage = shouldOverrideMaxSelfDmg(damage, selfDamage);
 
@@ -642,7 +642,7 @@ public class AutoCrystal extends Module {
             List<PlayerEntity> players = Lists.newArrayList(mc.world.getPlayers());
             for (PlayerEntity pl : players) {
                 if (!Managers.FRIEND.isFriend(pl)) continue;
-                float fdamage = ExplosionUtility.getAutoCrystalDamage(cr.getPos(), pl, getPredictTicks(), false);
+                float fdamage = ExplosionUtility.getAutoCrystalDamage(cr.getEntityPos(), pl, getPredictTicks(), false);
                 if (fdamage > selfDamage) {
                     selfDamage = fdamage;
                 }
@@ -798,7 +798,7 @@ public class AutoCrystal extends Module {
             if (!ent.isAlive()) continue;
 
             float damage = ExplosionUtility.getAutoCrystalDamage(ent.getEntityPos(), target, getPredictTicks(), false);
-            float selfDamage = ExplosionUtility.getSelfExplosionDamage(ent.getPos(), getSelfPredictTicks(), false);
+            float selfDamage = ExplosionUtility.getSelfExplosionDamage(ent.getEntityPos(), getSelfPredictTicks(), false);
 
             boolean overrideDamage = shouldOverrideMaxSelfDmg(damage, selfDamage);
 
@@ -806,7 +806,7 @@ public class AutoCrystal extends Module {
                 List<PlayerEntity> players = Lists.newArrayList(mc.world.getPlayers());
                 for (PlayerEntity pl : players) {
                     if (!Managers.FRIEND.isFriend(pl)) continue;
-                    float fdamage = ExplosionUtility.getAutoCrystalDamage(ent.getPos(), pl, getPredictTicks(), false);
+                    float fdamage = ExplosionUtility.getAutoCrystalDamage(ent.getEntityPos(), pl, getPredictTicks(), false);
                     if (fdamage > selfDamage) {
                         selfDamage = fdamage;
                     }
@@ -1010,7 +1010,7 @@ public class AutoCrystal extends Module {
                         if (canAttackCrystal(cr)) continue;
 
                     } else {
-                        if (cr.getPos().squaredDistanceTo(box.getCenter()) > 0.3) {
+                        if (cr.getEntityPos().squaredDistanceTo(box.getCenter()) > 0.3) {
                             secondaryCrystal = cr;
                             debug("secondary crystal created");
                         }
