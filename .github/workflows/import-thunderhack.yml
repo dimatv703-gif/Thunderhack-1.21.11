@@ -490,7 +490,7 @@ jobs:
                                   ((ISPacketEntityVelocity) (Object) pac).setVelocity(new net.minecraft.util.math.Vec3d((int) motion[0], 0, (int) motion[1]));
                               }
                               case Custom -> ((ISPacketEntityVelocity) (Object) pac).setVelocity(new net.minecraft.util.math.Vec3d((int) (velocity.x * horizontal.getValue() / 100f), (int) (velocity.y * vertical.getValue() / 100f), (int) (velocity.z * horizontal.getValue() / 100f)));
-                              case Sunrise -> { e.cancel(); sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(mc.player.getX(), -999.0, mc.player.getZ(), true)); }
+                              case Sunrise -> { e.cancel(); sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(new net.minecraft.util.math.Vec3d(mc.player.getX(), -999.0, mc.player.getZ()), true, false)); }
                               case Cancel -> e.cancel();
                               case Jump -> ((ISPacketEntityVelocity) (Object) pac).setVelocity(new net.minecraft.util.math.Vec3d((int) (velocity.x * horizontal.getValue() / 100f), velocity.y, (int) (velocity.z * horizontal.getValue() / 100f)));
                               case OldGrim -> { e.cancel(); grimTicks = 6; }
@@ -638,7 +638,6 @@ jobs:
                                 'context.drawItem(is, x, y);\n            context.drawStackOverlay(mc.textRenderer, is, x, y);')
               if p.name == 'Crosshair.java':
                   s = s.replace('Render2DEngine.drawArc(context.getMatrices(),', 'Render2DEngine.drawArc(Render2DEngine.from2D(context.getMatrices()),')
-              if p.name == 'PlaceModule.java':
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
