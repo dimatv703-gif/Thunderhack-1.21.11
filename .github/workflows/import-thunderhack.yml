@@ -1499,7 +1499,8 @@ jobs:
                   if 'import thunder.hack.utility.render.Render2DEngine;' not in s:
                       s = s.replace('package thunder.hack.injection;', 'package thunder.hack.injection;\n\nimport thunder.hack.utility.render.Render2DEngine;')
               if p.name == 'MixinWorldChunk.java':
-                  s = s.replace('world.isClient', 'world.isClient()')
+                  s = s.replace('world.isClient()()', 'world.isClient()')
+                  s = re.sub(r'world\.isClient(?!\s*\()', 'world.isClient()', s)
               if p.name == 'MixinMinecraftClient.java':
                   s = s.replace('nativeImage.copyPixelsRgba()', 'nativeImage.copyPixelsAbgr()')
               if p.name == 'OptifineCapes.java':
@@ -1516,7 +1517,8 @@ jobs:
               if p.name == 'MixinLivingEntityRenderer.java':
                   pass
               if p.name == 'MixinWorldChunk.java':
-                  s = s.replace('world.isClient', 'world.isClient()')
+                  s = s.replace('world.isClient()()', 'world.isClient()')
+                  s = re.sub(r'world\.isClient(?!\s*\()', 'world.isClient()', s)
               if p.name == 'MixinScreen.java':
                   s = s.replace('style.getClickEvent().getValue()', '((ClientClickEvent) style.getClickEvent()).command()')
               if p.name == 'InventoryUtility.java':
@@ -1587,7 +1589,8 @@ jobs:
                   if 'import thunder.hack.utility.render.Render2DEngine;' not in s:
                       s = s.replace('package thunder.hack.injection;', 'package thunder.hack.injection;\n\nimport thunder.hack.utility.render.Render2DEngine;')
               if p.name == 'MixinWorldChunk.java':
-                  s = s.replace('world.isClient', 'world.isClient()')
+                  s = s.replace('world.isClient()()', 'world.isClient()')
+                  s = re.sub(r'world\.isClient(?!\s*\()', 'world.isClient()', s)
               if p.name == 'MixinMinecraftClient.java':
                   s = s.replace('nativeImage.copyPixelsRgba()', 'nativeImage.copyPixelsAbgr()')
               if p.name == 'OptifineCapes.java':
