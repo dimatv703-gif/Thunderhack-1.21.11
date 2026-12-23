@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.client.render.*;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Contract;
@@ -148,6 +149,14 @@ public class FontRenderer implements Closeable {
         return allGlyphs.computeIfAbsent(glyph, this::locateGlyph0);
     }
 
+    public void drawString(org.joml.Matrix3x2fStack stack, String s, double x, double y, int color) {
+        drawString(Render2DEngine.from2D(stack), s, x, y, color);
+    }
+
+    public void drawString(DrawContext context, String s, double x, double y, int color) {
+        drawString(Render2DEngine.from2D(context.getMatrices()), s, x, y, color);
+    }
+
     public void drawString(MatrixStack stack, String s, double x, double y, int color) {
         float r = ((color >> 16) & 0xff) / 255f;
         float g = ((color >> 8) & 0xff) / 255f;
@@ -274,6 +283,14 @@ public class FontRenderer implements Closeable {
         stack.pop();
     }
 
+    public void drawCenteredString(org.joml.Matrix3x2fStack stack, String s, double x, double y, int color) {
+        drawCenteredString(Render2DEngine.from2D(stack), s, x, y, color);
+    }
+
+    public void drawCenteredString(DrawContext context, String s, double x, double y, int color) {
+        drawCenteredString(Render2DEngine.from2D(context.getMatrices()), s, x, y, color);
+    }
+
     public void drawCenteredString(MatrixStack stack, String s, double x, double y, int color) {
         float r = ((color >> 16) & 0xff) / 255f;
         float g = ((color >> 8) & 0xff) / 255f;
@@ -370,6 +387,10 @@ public class FontRenderer implements Closeable {
 
     public float getFontHeight(String str) {
         return getStringHeight(str);
+    }
+
+    public void drawGradientString(org.joml.Matrix3x2fStack stack, String s, float x, float y, int offset) {
+        drawGradientString(Render2DEngine.from2D(stack), s, x, y, offset);
     }
 
     public void drawGradientString(MatrixStack stack, String s, float x, float y, int offset) {
