@@ -20,6 +20,7 @@ public class TimerIndicator extends HudElement {
     @Override
     public void onRender2D(DrawContext context) {
         super.onRender2D(context);
+        net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
 
         if (HudEditor.hudStyle.is(HudEditor.HudStyle.Blurry)) {
             Render2DEngine.drawRoundedBlur(context.getMatrices(), getPosX(), getPosY(), 65, 15f, 3, HudEditor.blurColor.getValue().getColorObject());
