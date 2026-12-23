@@ -1155,6 +1155,15 @@ jobs:
               if p.name == 'Trails.java':
                   s = re.sub(r'switch \(mode\.getValue\(\)\) \{\s*case Stars ->\s*case Bloom ->\s*case Hearts ->\s*default -> \{\s*return;\s*\}\s*\}',
                              'switch (mode.getValue()) { case Stars, Bloom, Hearts -> RenderSystem.setShader(GameRenderer::getPositionTexProgram); default -> { return; } }', s)
+              if p.name == 'Trails.java':
+                  lines = s.splitlines()
+                  for index, line in enumerate(lines):
+                      if line.strip() == 'case Stars ->':
+                          indent = line[:len(line) - len(line.lstrip())]
+                          lines[index] = indent + 'case Stars, Bloom, Hearts -> RenderSystem.setShader(GameRenderer::getPositionTexProgram);'
+                          del lines[index + 1:index + 3]
+                          break
+                  s = '\n'.join(lines) + '\n'
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
