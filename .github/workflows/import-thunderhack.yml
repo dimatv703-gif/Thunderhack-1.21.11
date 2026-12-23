@@ -863,6 +863,33 @@ jobs:
                   s = s.replace('new PlayerEntityModel<>(', 'new PlayerEntityModel(')
               if p.name == 'BlockESP.java':
                   s = s.replace('mc.cameraEntity.getEyePos()', 'mc.getCameraEntity().getEyePos()')
+              # 2D GUI transforms no longer carry a Z coordinate in DrawContext.
+              s = s.replace("if len(args) == 3 and args[2] in third_values:",
+                            "if len(args) == 3:")
+              if p.name == 'NameTags.java':
+                  s = s.replace('DiffuseLighting.disableGuiDepthLighting();', '')
+                  s = s.replace('DiffuseLighting.enableGuiDepthLighting();', '')
+                  s = s.replace('new net.minecraft.client.texture.StatusEffectSpriteManager(mc.getTextureManager()).getSprite(statusEffectInstance.getEffectType())',
+                                'mc.getGuiAtlasManager().getSprite(Identifier.of("minecraft", "mob_effect/" + statusEffectInstance.getEffectType().getKey().orElseThrow().getValue().getPath()))')
+              if p.name == 'PotionHud.java':
+                  s = s.replace('new net.minecraft.client.texture.StatusEffectSpriteManager(mc.getTextureManager()).getSprite(potionEffect.getEffectType())',
+                                'mc.getGuiAtlasManager().getSprite(Identifier.of("minecraft", "mob_effect/" + potionEffect.getEffectType().getKey().orElseThrow().getValue().getPath()))')
+              if p.name == 'PopChams.java':
+                  s = s.replace('((AbstractClientPlayerEntity) e.getEntity()).getSkinTextures().body().texturePath()',
+                                'mc.getNetworkHandler().getPlayerListEntry(e.getEntity().getUuid()).getSkinTextures().body().texturePath()')
+                  s = s.replace('import net.minecraft.client.network.AbstractClientPlayerEntity;\n', '')
+              if p.name == 'AutoArmor.java':
+                  s = s.replace('return (is.contains(DataComponentTypes.EQUIPPABLE) ? (armorItem.getProtection() + (int) Math.ceil(armorItem.getToughness())) * 10 : 0) + prot;',
+                                'return prot;')
+              if p.name == 'LegacyHud.java':
+                  s = s.replace('mc.world.getRegistryManager().get(RegistryKeys.BIOME)',
+                                'mc.world.getRegistryManager().getOrThrow(RegistryKeys.BIOME)')
+              if p.name == 'Hotbar.java':
+                  s = s.replace('MatrixStack matrices = context.getMatrices();',
+                                'MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());')
+                  s = s.replace('playerEntity.getInventory().main', 'playerEntity.getInventory().getMainStacks()')
+                  if 'import thunder.hack.utility.render.Render2DEngine;' not in s:
+                      s = s.replace('import thunder.hack.', 'import thunder.hack.utility.render.Render2DEngine;\nimport thunder.hack.', 1)
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
