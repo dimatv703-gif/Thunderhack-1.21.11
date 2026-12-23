@@ -1638,6 +1638,91 @@ jobs:
                   p.write_text(s, encoding='utf-8')
           PY
 
+      - name: Fix remaining 1.21.11 compile APIs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('src/main/java')
+          for p in root.rglob('*.java'):
+              s = p.read_text(encoding='utf-8')
+              old = s
+              if p.name == 'MixinBackgroundRenderer.java':
+                  s = s.replace('net.minecraft.client.render.BackgroundRenderer', 'net.minecraft.client.render.fog.FogRenderer')
+                  s = s.replace('@Mixin(BackgroundRenderer.class)', '@Mixin(FogRenderer.class)')
+              if p.name == 'MixinScreen.java':
+                  s = s.replace('clientClickEvent.command()', 'clientClickEvent.value()')
+                  s = s.replace('((ClientClickEvent) style.getClickEvent()).command()', '((ClientClickEvent) style.getClickEvent()).value()')
+              if p.name == 'InventoryUtility.java':
+                  s = s.replace('sword.getComponents()', 'itemStack.getComponents()')
+                  s = s.replace('for (ItemStack stack : mc.player.getInventory().armor)',
+                                'for (EquipmentSlot equipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) { ItemStack stack = mc.player.getEquippedStack(equipmentSlot);')
+                  s = s.replace('mainHand instanceof SwordItem', 'mainHand.isIn(ItemTags.SWORDS)')
+                  s = s.replace('mainHand instanceof PickaxeItem', 'mainHand.isIn(ItemTags.PICKAXES)')
+                  s = s.replace('EntityAttributes.GENERIC_ARMOR_TOUGHNESS', 'EntityAttributes.ARMOR_TOUGHNESS')
+                  if 'EquipmentSlot.' in s and 'import net.minecraft.entity.EquipmentSlot;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
+                  if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
+              if p.name == 'Render2DEngine.java':
+                  marker = '    public static void renderTexture(MatrixStack matrices, Texture texture,'
+                  overload = '''    public static void renderTexture(MatrixStack matrices, Identifier texture, double x0, double y0, double width, double height, float u, float v, double regionWidth, double regionHeight, double textureWidth, double textureHeight) {
+          double x1 = x0 + width, y1 = y0 + height;
+          Matrix4f matrix = matrices.peek().getPositionMatrix();
+          BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+          buffer.vertex(matrix, (float) x0, (float) y1, 0).texture(u / (float) textureWidth, (v + (float) regionHeight) / (float) textureHeight).color(-1);
+          buffer.vertex(matrix, (float) x1, (float) y1, 0).texture((u + (float) regionWidth) / (float) textureWidth, (v + (float) regionHeight) / (float) textureHeight).color(-1);
+          buffer.vertex(matrix, (float) x1, (float) y0, 0).texture((u + (float) regionWidth) / (float) textureWidth, v / (float) textureHeight).color(-1);
+          buffer.vertex(matrix, (float) x0, (float) y0, 0).texture(u / (float) textureWidth, v / (float) textureHeight).color(-1);
+          ThunderRenderLayers.guiTextured(texture).draw(buffer.end());
+      }
+
+'''
+                  if marker in s and 'MatrixStack matrices, Identifier texture, double x0' not in s:
+                      s = s.replace(marker, overload + marker)
+              if p.name == 'CaptureMark.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.capture);', '')
+                  s = s.replace('BufferRenderer.drawWithGlobalProgram(buffer.end());',
+                                'thunder.hack.utility.render.ThunderRenderLayers.guiTextured(TextureStorage.capture).draw(buffer.end());')
+              if p.name == 'MSAAFramebuffer.java':
+                  s = '''package thunder.hack.utility.render;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.Framebuffer;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * Compatibility wrapper for the 1.21.11 framebuffer API.
+ * The old raw-OpenGL multisample framebuffer implementation relied on removed
+ * Framebuffer internals. Drawing directly to the target preserves the HUD/radar
+ * rendering path while avoiding unsupported framebuffer access.
+ */
+public final class MSAAFramebuffer {
+    public static final int MAX_SAMPLES = 1;
+
+    private MSAAFramebuffer() {}
+
+    public static MSAAFramebuffer getInstance(int samples) {
+        return Holder.INSTANCE;
+    }
+
+    private static final class Holder {
+        private static final MSAAFramebuffer INSTANCE = new MSAAFramebuffer();
+    }
+
+    public static void use(boolean fancy, Runnable drawAction) {
+        use(1, MinecraftClient.getInstance().getFramebuffer(), drawAction);
+    }
+
+    public static void use(int samples, @NotNull Framebuffer mainBuffer, @NotNull Runnable drawAction) {
+        drawAction.run();
+    }
+}
+'''
+              if s != old:
+                  p.write_text(s, encoding='utf-8')
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
