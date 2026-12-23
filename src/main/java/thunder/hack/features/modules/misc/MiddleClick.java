@@ -99,7 +99,7 @@ public class MiddleClick extends Module {
     }
 
     private static boolean needXp() {
-        for (ItemStack stack : mc.player.getArmorItems())
+        for (ItemStack stack : java.util.List.of(mc.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD), mc.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), mc.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.LEGS), mc.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.FEET)))
             if (PlayerUtility.calculatePercentage(stack) < ModuleManager.middleClick.durability.getValue())
                 return true;
 
@@ -159,7 +159,7 @@ public class MiddleClick extends Module {
                 mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, epSlot, originalSlot, SlotActionType.SWAP, mc.player);
                 AsyncManager.sleep(delay);
                 if (ModuleManager.aura.isEnabled() && Aura.target != null)
-                    mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), mc.player.getPitch(), mc.player.isOnGround()));
+                    mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), mc.player.getPitch(), mc.player.isOnGround(), false));
                 InteractionUtility.sendSequencedPacket(id -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, id, mc.player.getYaw(), mc.player.getPitch()));
                 mc.player.networkHandler.sendPacket(new HandSwingC2SPacket(Hand.MAIN_HAND));
                 AsyncManager.sleep(delay);
