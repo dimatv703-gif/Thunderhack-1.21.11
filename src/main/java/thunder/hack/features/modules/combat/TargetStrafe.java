@@ -241,8 +241,8 @@ public class TargetStrafe extends Module {
         if (e.getPacket() instanceof EntityVelocityUpdateS2CPacket && (velocity = e.getPacket()).getId() == mc.player.getId() && boost.getValue() == Boost.Damage) {
             if (mc.player.isOnGround()) return;
 
-            double vX = velocity.getVelocityX();
-            double vZ = velocity.getVelocityZ();
+            double vX = velocity.getVelocity().x;
+            double vZ = velocity.getVelocity().z;
 
             if (vX < 0) vX *= -1;
             if (vZ < 0) vZ *= -1;
