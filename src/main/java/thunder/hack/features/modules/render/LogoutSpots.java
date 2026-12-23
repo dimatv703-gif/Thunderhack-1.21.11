@@ -1,7 +1,7 @@
 package thunder.hack.features.modules.render;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.gui.DrawContext;
