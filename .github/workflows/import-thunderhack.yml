@@ -2512,6 +2512,71 @@ jobs:
               p.write_text(s, encoding="utf-8")
           PY
 
+      - name: Audit 1.21.11 chunk descriptor and runtime client access
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("src/main/java")
+          for p in root.rglob("*.java"):
+              s = p.read_text(encoding="utf-8")
+              original = s
+
+              # Do not cache MinecraftClient.getInstance() in interface/static fields:
+              # several managers are loaded before the client singleton exists.
+              s = s.replace("import static thunder.hack.core.manager.IManager.mc;\\n", "")
+              s = s.replace("import static thunder.hack.features.modules.Module.mc;\\n", "")
+              s = s.replace("IManager.mc", "MinecraftClient.getInstance()")
+              s = s.replace("Module.mc", "MinecraftClient.getInstance()")
+
+              if ("implements IManager" in s or
+                  "import static thunder.hack.core.manager.IManager.mc;" in original or
+                  "import static thunder.hack.features.modules.Module.mc;" in original or
+                  p.name == "Module.java"):
+                  s = re.sub(r"\\bmc\\.", "MinecraftClient.getInstance().", s)
+
+              if p.name == "Module.java":
+                  s = re.sub(r"\\s*public static final MinecraftClient mc = MinecraftClient\\.getInstance\\(\\);\\s*", "\\n", s)
+
+              if s != original and "MinecraftClient.getInstance()" in s and "import net.minecraft.client.MinecraftClient;" not in s:
+                  first_import = s.find("import ")
+                  if first_import >= 0:
+                      s = s[:first_import] + "import net.minecraft.client.MinecraftClient;\\n" + s[first_import:]
+                  else:
+                      package_end = s.find("\\n", s.find("package "))
+                      s = s[:package_end + 1] + "\\nimport net.minecraft.client.MinecraftClient;\\n" + s[package_end + 1:]
+
+              if s != original:
+                  p.write_text(s, encoding="utf-8")
+
+          # 1.21.11 WorldChunk#setBlockState uses integer flags, not boolean moved.
+          p = root / "thunder/hack/injection/MixinWorldChunk.java"
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir",
+                        "BlockState state, int flags, CallbackInfoReturnable<BlockState> cir")
+          p.write_text(s, encoding="utf-8")
+
+          # Avoid loading ModuleManager from the client-brand hook before MinecraftClient exists.
+          p = root / "thunder/hack/injection/MixinClientBrandRetriever.java"
+          s = p.read_text(encoding="utf-8")
+          if "import net.minecraft.client.MinecraftClient;" not in s:
+              s = s.replace("import net.minecraft.client.ClientBrandRetriever;",
+                            "import net.minecraft.client.ClientBrandRetriever;\\nimport net.minecraft.client.MinecraftClient;")
+          s = s.replace("    private static void getClientModNameHook(CallbackInfoReturnable<String> cir) {",
+                        "    private static void getClientModNameHook(CallbackInfoReturnable<String> cir) {\\n        if (MinecraftClient.getInstance() == null) return;")
+          p.write_text(s, encoding="utf-8")
+
+          # Tick timers can be constructed before a world/player is available.
+          p = root / "thunder/hack/utility/TickTimer.java"
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("time = mc.player == null ? 0 : mc.player.age;",
+                        "time = mc == null || mc.player == null ? 0 : mc.player.age;")
+          s = s.replace("return mc.player == null ? 0 : mc.player.age - time;",
+                        "return mc == null || mc.player == null ? 0 : mc.player.age - time;")
+          p.write_text(s, encoding="utf-8")
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
