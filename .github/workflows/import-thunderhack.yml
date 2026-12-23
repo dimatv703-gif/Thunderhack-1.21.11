@@ -1323,6 +1323,9 @@ jobs:
                   particle_index = s.rfind(particle_draw)
                   if particle_index >= 0:
                       s = s[:particle_index] + 'net.minecraft.client.render.RenderLayer.getEntityTranslucent(particleTexture).draw(bufferBuilder.end());' + s[particle_index + len(particle_draw):]
+              if p.name == 'Trails.java':
+                  s = s.replace('net.minecraft.client.render.RenderLayer.getEntityTranslucent(particleTexture).draw(bufferBuilder.end());',
+                                'thunder.hack.injection.accesors.IRenderLayerFactory.thunderhack$of("th_particles", net.minecraft.client.render.RenderSetup.builder(net.minecraft.client.gl.RenderPipelines.POSITION_TEX_COLOR_CELESTIAL).texture("Sampler0", particleTexture).build()).draw(bufferBuilder.end());')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
