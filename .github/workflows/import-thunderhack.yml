@@ -324,6 +324,40 @@ jobs:
                                 'new ClientCommandSource(null, MinecraftClient.getInstance(), permission -> true)')
               if '((ILivingEntity)' in s and 'import thunder.hack.injection.accesors.ILivingEntity;' not in s:
                   s = s.replace('import thunder.hack.', 'import thunder.hack.injection.accesors.ILivingEntity;\nimport thunder.hack.', 1)
+              s = s.replace('net.minecraft.client.render.RenderPipelines', 'net.minecraft.client.gl.RenderPipelines')
+              if p.name == 'Core.java':
+                  s = s.replace('float g = -(playerEntity.horizontalSpeed + (playerEntity.horizontalSpeed - playerEntity.prevHorizontalSpeed) * tickDelta);',
+                                'float g = -playerEntity.limbAnimator.getAmplitude(tickDelta);')
+                  s = s.replace('float h = MathHelper.lerp(tickDelta, playerEntity.prevStrideDistance, playerEntity.strideDistance);',
+                                'float h = playerEntity.limbAnimator.getAnimationProgress(tickDelta);')
+              if p.name == 'AutoTotem.java':
+                  if 'import thunder.hack.injection.accesors.ILivingEntity;' not in s:
+                      s = s.replace('package thunder.hack.features.modules.combat;',
+                                    'package thunder.hack.features.modules.combat;\n\nimport thunder.hack.injection.accesors.ILivingEntity;', 1)
+              if p.name == 'PlayerManager.java':
+                  start = s.find('instanceof UpdateSelectedSlotS2CPacket')
+                  if start >= 0:
+                      end = s.find('\n        }', start)
+                      if end > start:
+                          part = s[start:end].replace('slot.getSelectedSlot()', 'slot.slot()')
+                          s = s[:start] + part + s[end:]
+              if p.name == 'RadarRewrite.java':
+                  s = s.replace('double x = interp(entity.getEntityPos().x, entity.prevX) - interp(mc.player.getEntityPos().x, mc.player.prevX);',
+                                'double x = entity.getLerpedPos(Render3DEngine.getTickDelta()).x - mc.player.getLerpedPos(Render3DEngine.getTickDelta()).x;')
+                  s = s.replace('double z = interp(entity.getEntityPos().z, entity.prevZ) - interp(mc.player.getEntityPos().z, mc.player.prevZ);',
+                                'double z = entity.getLerpedPos(Render3DEngine.getTickDelta()).z - mc.player.getLerpedPos(Render3DEngine.getTickDelta()).z;')
+                  s = s.replace('context.getMatrices().push()', 'context.getMatrices().pushMatrix()')
+                  s = s.replace('context.getMatrices().pop()', 'context.getMatrices().popMatrix()')
+                  s = s.replace('context.getMatrices().translate(middleW + CRadius.getValue(), middleH + CRadius.getValue(), 0)', 'context.getMatrices().translate(middleW + CRadius.getValue(), middleH + CRadius.getValue())')
+                  s = s.replace('context.getMatrices().translate(-(middleW + CRadius.getValue()), -(middleH + CRadius.getValue()), 0)', 'context.getMatrices().translate(-(middleW + CRadius.getValue()), -(middleH + CRadius.getValue()))')
+                  s = s.replace('context.getMatrices().translate(middleW + CRadius.getValue(), middleH + CRadius.getValue(), 0.0F)', 'context.getMatrices().translate(middleW + CRadius.getValue(), middleH + CRadius.getValue())')
+                  s = s.replace('context.getMatrices().translate(-(middleW + CRadius.getValue()), -(middleH + CRadius.getValue()), 0.0F)', 'context.getMatrices().translate(-(middleW + CRadius.getValue()), -(middleH + CRadius.getValue()))')
+                  s = s.replace('context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(yaw))', 'context.getMatrices().rotate((float) Math.toRadians(yaw))')
+                  s = s.replace('context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-yaw))', 'context.getMatrices().rotate((float) Math.toRadians(-yaw))')
+                  s = s.replace('context.getMatrices().multiply(RotationAxis.POSITIVE_X.rotationDegrees(90f / Math.abs(90f / MathUtility.clamp(mc.player.getPitch(), pitchLock.getValue(), 90f)) - 102))',
+                                'context.getMatrices().rotate((float) Math.toRadians(90f / Math.abs(90f / MathUtility.clamp(mc.player.getPitch(), pitchLock.getValue(), 90f)) - 102))')
+                  s = s.replace('renderCompass(context.getMatrices(),', 'renderCompass(Render2DEngine.from2D(context.getMatrices()),')
+                  s = s.replace('Render2DEngine.drawTracerPointer(context.getMatrices(),', 'Render2DEngine.drawTracerPointer(Render2DEngine.from2D(context.getMatrices()),')
               if s != original:
                   p.write_text(s, encoding='utf-8')
           PY
