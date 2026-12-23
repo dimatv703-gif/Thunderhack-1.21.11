@@ -1972,6 +1972,13 @@ jobs:
                             'method = "beginRenderTick(J)I"')
               p.write_text(t, encoding="utf-8")
 
+          p = root / "MixinBoatEntity.java"
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              t = t.replace("import net.minecraft.entity.vehicle.BoatEntity;", "import net.minecraft.entity.vehicle.AbstractBoatEntity;")
+              t = t.replace("@Mixin(BoatEntity.class)", "@Mixin(AbstractBoatEntity.class)")
+              p.write_text(t, encoding="utf-8")
+
           p = root / "MixinGameRenderer.java"
           if p.exists():
               t = p.read_text(encoding="utf-8")
@@ -2054,7 +2061,7 @@ jobs:
                   "accesors.ShaderProgramAccessor", "accesors.IDrawContextAccessor", "accesors.IGameRenderer", "MixinDrawContext"
               }
               disabled_mixins = {
-                  "MixinAbstractHorseEntity", "MixinBoatEntity", "MixinBoatEntityRenderer",
+                  "MixinAbstractHorseEntity", "MixinBoatEntityRenderer",
                   "MixinShulkerBoxBlock", "MixinSkinTextures"
               }
               config["client"] = [name for name in config.get("client", []) if name not in disabled_client]
