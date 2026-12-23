@@ -88,6 +88,7 @@ public class HudElement extends Module {
             }
             anyHovered = true;
         }
+        Render2DEngine.flushTextQueue(context);
         // Render2DEngine.drawRect(context.getMatrices(),getPosX(), getPosY(), width, height, Color.RED);
     }
 
