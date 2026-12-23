@@ -54,6 +54,7 @@ jobs:
           import json
           p='src/main/resources/fabric.mod.json'
           with open(p, encoding='utf-8') as f: data=json.load(f)
+          data['version']='1.8-1.21.11'
           data.setdefault('depends', {})['minecraft']='1.21.11'
           data['depends']['fabricloader']='>=0.18.1'
           data['depends']['fabric-api']='*'
