@@ -56,9 +56,9 @@ public class GapplesHud extends HudElement {
         RenderSystem.setShaderColor(1f, 1f - factor, 1f - factor, 1f);
 
         context.getMatrices().translate((xPos + 28), (yPos - 1));
-        context.getMatrices().scale(factor2, factor2, 1f);
+        context.getMatrices().scale(factor2, factor2);
         context.drawItem(targetItem.getDefaultStack(), -8, -8);
-        context.getMatrices().scale(factor2 != 0 ? 1f / factor2 : 1f, factor2 != 0 ? 1f / factor2 : 1f, 1f);
+        context.getMatrices().scale(factor2 != 0 ? 1f / factor2 : 1f, factor2 != 0 ? 1f / factor2 : 1f);
         context.getMatrices().translate(-(xPos + 28), -(yPos - 1));
 
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
