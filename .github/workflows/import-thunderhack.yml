@@ -1675,9 +1675,9 @@ jobs:
           buffer.vertex(matrix, (float) x1, (float) y0, 0).texture((u + (float) regionWidth) / (float) textureWidth, v / (float) textureHeight).color(-1);
           buffer.vertex(matrix, (float) x0, (float) y0, 0).texture(u / (float) textureWidth, v / (float) textureHeight).color(-1);
           ThunderRenderLayers.guiTextured(texture).draw(buffer.end());
-      }
-
-'''
+                }
+          
+          '''
                   if marker in s and 'MatrixStack matrices, Identifier texture, double x0' not in s:
                       s = s.replace(marker, overload + marker)
               if p.name == 'CaptureMark.java':
@@ -1686,39 +1686,39 @@ jobs:
                                 'thunder.hack.utility.render.ThunderRenderLayers.guiTextured(TextureStorage.capture).draw(buffer.end());')
               if p.name == 'MSAAFramebuffer.java':
                   s = '''package thunder.hack.utility.render;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Framebuffer;
-import org.jetbrains.annotations.NotNull;
-
-/**
- * Compatibility wrapper for the 1.21.11 framebuffer API.
- * The old raw-OpenGL multisample framebuffer implementation relied on removed
- * Framebuffer internals. Drawing directly to the target preserves the HUD/radar
- * rendering path while avoiding unsupported framebuffer access.
- */
-public final class MSAAFramebuffer {
-    public static final int MAX_SAMPLES = 1;
-
-    private MSAAFramebuffer() {}
-
-    public static MSAAFramebuffer getInstance(int samples) {
-        return Holder.INSTANCE;
-    }
-
-    private static final class Holder {
-        private static final MSAAFramebuffer INSTANCE = new MSAAFramebuffer();
-    }
-
-    public static void use(boolean fancy, Runnable drawAction) {
-        use(1, MinecraftClient.getInstance().getFramebuffer(), drawAction);
-    }
-
-    public static void use(int samples, @NotNull Framebuffer mainBuffer, @NotNull Runnable drawAction) {
-        drawAction.run();
-    }
-}
-'''
+          
+          import net.minecraft.client.MinecraftClient;
+          import net.minecraft.client.gl.Framebuffer;
+          import org.jetbrains.annotations.NotNull;
+          
+          /**
+           * Compatibility wrapper for the 1.21.11 framebuffer API.
+           * The old raw-OpenGL multisample framebuffer implementation relied on removed
+           * Framebuffer internals. Drawing directly to the target preserves the HUD/radar
+           * rendering path while avoiding unsupported framebuffer access.
+           */
+          public final class MSAAFramebuffer {
+              public static final int MAX_SAMPLES = 1;
+          
+              private MSAAFramebuffer() {}
+          
+              public static MSAAFramebuffer getInstance(int samples) {
+                  return Holder.INSTANCE;
+              }
+          
+              private static final class Holder {
+                  private static final MSAAFramebuffer INSTANCE = new MSAAFramebuffer();
+              }
+          
+              public static void use(boolean fancy, Runnable drawAction) {
+                  use(1, MinecraftClient.getInstance().getFramebuffer(), drawAction);
+              }
+          
+              public static void use(int samples, @NotNull Framebuffer mainBuffer, @NotNull Runnable drawAction) {
+                  drawAction.run();
+              }
+          }
+          '''
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
