@@ -2142,6 +2142,56 @@ jobs:
               )
               p.write_text(t, encoding="utf-8")
 
+          p = root / "MixinShulkerBoxBlock.java"
+          if p.exists():
+              t = (
+                  "package thunder.hack.injection;\n\n"
+                  "import net.minecraft.item.Item;\n"
+                  "import net.minecraft.item.BlockItem;\n"
+                  "import net.minecraft.item.ItemStack;\n"
+                  "import net.minecraft.item.tooltip.TooltipDisplayComponent;\n"
+                  "import net.minecraft.item.tooltip.TooltipType;\n"
+                  "import net.minecraft.text.Text;\n"
+                  "import java.util.function.Consumer;\n"
+                  "import net.minecraft.block.ShulkerBoxBlock;\n"
+                  "import org.spongepowered.asm.mixin.Mixin;\n"
+                  "import org.spongepowered.asm.mixin.injection.At;\n"
+                  "import org.spongepowered.asm.mixin.injection.Inject;\n"
+                  "import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;\n"
+                  "import thunder.hack.core.manager.client.ModuleManager;\n"
+                  "import thunder.hack.features.modules.render.Tooltips;\n\n"
+                  "@Mixin(Item.class)\n"
+                  "public class MixinShulkerBoxBlock {\n"
+                  " @Inject(method = \"appendTooltip\", at = @At(\"HEAD\"), cancellable = true)\n"
+                  " private void onAppendTooltip(ItemStack stack, Item.TooltipContext context, TooltipDisplayComponent displayComponent, Consumer<Text> textConsumer, TooltipType type, CallbackInfo ci) {\n"
+                  "  if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof ShulkerBoxBlock && ModuleManager.tooltips != null && Tooltips.storage.getValue()) ci.cancel();\n"
+                  " }\n"
+                  "}\n"
+              )
+              p.write_text(t, encoding="utf-8")
+
+          p = root / "MixinPlayerListEntry.java"
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              t = t.replace("import thunder.hack.utility.OptifineCapes;", "import thunder.hack.utility.OptifineCapes;\nimport thunder.hack.features.modules.client.Media;\nimport thunder.hack.utility.render.TextureStorage;")
+              old = (
+                  "        if (customCapeTexture != null) {\n"
+                  "            SkinTextures prev = cir.getReturnValue();\n"
+                  "            SkinTextures newTextures = new SkinTextures(prev.body(), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), prev.model(), prev.secure());\n"
+                  "            cir.setReturnValue(newTextures);\n"
+                  "        }"
+              )
+              new = (
+                  "        SkinTextures prev = cir.getReturnValue();\n"
+                  "        if (ModuleManager.media.isEnabled() && Media.skinProtect.getValue())\n"
+                  "            prev = new SkinTextures(new net.minecraft.util.AssetInfo.TextureAssetInfo(TextureStorage.sunRiseSkin), prev.cape(), prev.elytra(), prev.model(), prev.secure());\n"
+                  "        if (customCapeTexture != null)\n"
+                  "            prev = new SkinTextures(prev.body(), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), prev.model(), prev.secure());\n"
+                  "        cir.setReturnValue(prev);"
+              )
+              t = t.replace(old, new)
+              p.write_text(t, encoding="utf-8")
+
           mixin_file = Path("src/main/resources/thunderhack.mixins.json")
           if mixin_file.exists():
               config = json.loads(mixin_file.read_text(encoding="utf-8"))
