@@ -759,7 +759,6 @@ jobs:
               if p.name == 'PopChams.java':
                   s = s.replace('new PlayerEntityModel<>(', 'new PlayerEntityModel(')
               if p.name == 'PlaceModule.java':
-              if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
