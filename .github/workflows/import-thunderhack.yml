@@ -325,7 +325,7 @@ jobs:
           for p in root.rglob('*.java'):
               s = p.read_text(encoding='utf-8')
               # Convert every selected-slot write before replacing legacy reads.
-              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.selectedSlot\s*=\s*([^;]+);',
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.selectedSlot\s*(?<![=])=(?!=)\s*([^;]+);',
                          r'\1.getInventory().setSelectedSlot(\2);', s)
               s = re.sub(r'(\.getInventory\(\))\.selectedSlot\b(?!\s*=)', r'\1.getSelectedSlot()', s)
               # Convert only true assignments, never equality comparisons.
