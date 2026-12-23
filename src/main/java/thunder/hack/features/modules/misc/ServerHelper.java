@@ -126,14 +126,14 @@ public class ServerHelper extends Module {
             }
             sendMessage(String.valueOf(log));
 
-            mc.player.networkHandler.sendCommand("back");
+            mc.player.networkHandler.sendChatCommand("back");
             flag = false;
         }
 
         if (inviteTimer.passedS(clanInviteDelay.getValue()) && clanInvite.getValue()) {
             ArrayList<String> playersNames = new ArrayList<>();
             for (PlayerListEntry player : mc.player.networkHandler.getPlayerList()) {
-                playersNames.add(player.getProfile().getName());
+                playersNames.add(player.getProfile().name());
             }
             if (playersNames.size() > 1) {
                 int randomName = (int) Math.floor(Math.random() * playersNames.size());
@@ -242,7 +242,7 @@ public class ServerHelper extends Module {
         if (groupBy.is(GroupBy.Name)) {
             return stack.getName().getString();
         } else {
-            return stack.getTranslationKey();
+            return stack.getItem().getTranslationKey();
         }
     }
 
