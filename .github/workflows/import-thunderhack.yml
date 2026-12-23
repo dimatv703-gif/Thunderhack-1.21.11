@@ -2512,6 +2512,75 @@ jobs:
               p.write_text(s, encoding="utf-8")
           PY
 
+      - name: Audit 1.21.11 chunk descriptor and runtime client access
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("src/main/java")
+          nl = chr(10)
+          bs = chr(92)
+          for p in root.rglob("*.java"):
+              s = p.read_text(encoding="utf-8")
+              original = s
+              s = s.replace("import static thunder.hack.core.manager.IManager.mc;" + nl, "")
+              s = s.replace("import static thunder.hack.features.modules.Module.mc;" + nl, "")
+              s = s.replace("IManager.mc", "MinecraftClient.getInstance()")
+              s = s.replace("Module.mc", "MinecraftClient.getInstance()")
+
+              if ("implements IManager" in s or
+                  "import static thunder.hack.core.manager.IManager.mc;" in original or
+                  "import static thunder.hack.features.modules.Module.mc;" in original or
+                  p.name == "Module.java"):
+                  s = re.sub(bs + "bmc" + bs + ".", "MinecraftClient.getInstance().", s)
+
+              if p.name == "Module.java":
+                  s = nl.join(line for line in s.split(nl)
+                               if line.strip() != "public static final MinecraftClient mc = MinecraftClient.getInstance();")
+
+              if s != original and "MinecraftClient.getInstance()" in s and "import net.minecraft.client.MinecraftClient;" not in s:
+                  first_import = s.find("import ")
+                  if first_import >= 0:
+                      s = s[:first_import] + "import net.minecraft.client.MinecraftClient;" + nl + s[first_import:]
+                  else:
+                      package_end = s.find(nl, s.find("package "))
+                      s = s[:package_end + 1] + nl + "import net.minecraft.client.MinecraftClient;" + nl + s[package_end + 1:]
+
+              if s != original:
+                  p.write_text(s, encoding="utf-8")
+
+          p = root / "thunder/hack/injection/MixinWorldChunk.java"
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir",
+                        "BlockState state, int flags, CallbackInfoReturnable<BlockState> cir")
+          p.write_text(s, encoding="utf-8")
+
+          p = root / "thunder/hack/injection/MixinClientBrandRetriever.java"
+          s = p.read_text(encoding="utf-8")
+          if "import net.minecraft.client.MinecraftClient;" not in s:
+              s = s.replace("import net.minecraft.client.ClientBrandRetriever;",
+                            "import net.minecraft.client.ClientBrandRetriever;" + nl + "import net.minecraft.client.MinecraftClient;")
+          signature = "    private static void getClientModNameHook(CallbackInfoReturnable<String> cir) {"
+          if "MinecraftClient.getInstance() == null" not in s:
+              s = s.replace(signature, signature + nl + "        if (MinecraftClient.getInstance() == null) return;")
+          p.write_text(s, encoding="utf-8")
+
+          p = root / "thunder/hack/utility/TickTimer.java"
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("time = MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age;",
+                        "time = MinecraftClient.getInstance() == null || MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age;")
+          s = s.replace("return MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age - time;",
+                        "return MinecraftClient.getInstance() == null || MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age - time;")
+          p.write_text(s, encoding="utf-8")
+
+          p = root / "thunder/hack/features/modules/Module.java"
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("return MinecraftClient.getInstance().player == null || MinecraftClient.getInstance().world == null ||",
+                        "return MinecraftClient.getInstance() == null || MinecraftClient.getInstance().player == null || MinecraftClient.getInstance().world == null ||")
+          p.write_text(s, encoding="utf-8")
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
