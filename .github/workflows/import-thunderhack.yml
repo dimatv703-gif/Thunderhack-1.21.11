@@ -2041,6 +2041,10 @@ jobs:
           p = root / "MixinPlayerEntity.java"
           if p.exists():
               t = p.read_text(encoding="utf-8")
+              t = t.replace(
+                  '@Inject(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;setSprinting(Z)V", shift = At.Shift.AFTER))',
+                  '@Inject(method = "attack", at = @At("RETURN"))'
+              )
               t = remove_method(t, '@Inject(method = "jump"')
               t = remove_method(t, '@Inject(method = "eatFood"')
               p.write_text(t, encoding="utf-8")
