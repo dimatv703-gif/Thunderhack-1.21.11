@@ -46,7 +46,7 @@ public class TotemCounter extends HudElement {
             Render2DEngine.drawBlurredShadow(Render2DEngine.from2D(context.getMatrices()), xPos - 34, yPos - 6, 11, 11, 8, Render2DEngine.injectAlpha(new Color(0xFF0000), (int) (255 * factor)));
 
         FontRenderers.sf_bold_mini.drawCenteredString(Render2DEngine.from2D(context.getMatrices()), getItemCount(Items.TOTEM_OF_UNDYING) + "",xPos - 28, yPos + 8, -1);
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        
         context.getMatrices().popMatrix();
     }
 
