@@ -207,6 +207,8 @@ jobs:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.util.ActionResult;\nimport net.minecraft.', 1)
               if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
+              if p.name == 'ILivingEntity.java':
+                  s = s.replace('    @Accessor("lastAttackedTicks")\n    int getLastAttackedTicks();', '    @Accessor("lastAttackedTicks")\n    int getLastAttackedTicks();\n\n    @Accessor("lastAttackedTicks")\n    void setLastAttackedTicks(int ticks);')
               if p.name == 'AutoTotem.java':
                   s = s.replace('Managers.ASYNC.run(() -> mc.player.getInventory().getSelectedSlot() = prevSlot, 300);',
                                 'Managers.ASYNC.run(() -> mc.player.getInventory().setSelectedSlot(prevSlot), 300);')
