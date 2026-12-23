@@ -205,7 +205,7 @@ public class LegitHelper extends Module {
         if (e.getEntity() instanceof EndCrystalEntity cr && e.getEntity().squaredDistanceTo(lastCrystalVec) < 4f) {
             lastCrystalVec = Vec3d.ZERO;
             if (changePitch.getValue()) {
-                float pitch = InteractionUtility.calculateAngle(cr.getPos().add(0, 0.15, 0))[1];
+                float pitch = InteractionUtility.calculateAngle(cr.getEntityPos().add(0, 0.15, 0))[1];
                 double gcdFix = (Math.pow(mc.options.getMouseSensitivity().getValue() * 0.6 + 0.2, 3.0)) * 1.2;
                 mc.player.setPitch((float) (pitch - (pitch - mc.player.getPitch()) % gcdFix));
             }
