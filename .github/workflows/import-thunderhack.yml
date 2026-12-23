@@ -1807,6 +1807,19 @@ jobs:
               t = t.replace("Render2DEngine.renderTexture(matrices, TextureStorage.star,", "Render2DEngine.renderTexture(matrices, new thunder.hack.gui.font.Texture(TextureStorage.star),")
               particles.write_text(t, encoding="utf-8")
 
+          aw = Path("src/main/resources/thunderhack.accesswidener")
+          if aw.exists():
+              invalid = (
+                  "PlayerPositionLookS2CPacket pitch F",
+                  "PlayerPositionLookS2CPacket yaw F",
+                  "ChunkBuilder$ChunkData nonEmptyLayers",
+                  "ChunkBuilder$ChunkData occlusionGraph",
+                  "LimbAnimator pos F",
+                  "LivingEntity tryUseTotem",
+              )
+              lines = aw.read_text(encoding="utf-8").splitlines()
+              aw.write_text("\n".join(line for line in lines if not any(key in line for key in invalid)) + "\n", encoding="utf-8")
+
           mixin_file = Path("src/main/resources/thunderhack.mixins.json")
           if mixin_file.exists():
               config = json.loads(mixin_file.read_text(encoding="utf-8"))
@@ -1882,6 +1895,19 @@ jobs:
               t = t.replace("(int) ((float) pac.getVelocity().y * vertical.getValue() / 100f)", "(pac.getVelocity().y * vertical.getValue() / 100f)")
               t = t.replace("(int) ((float) pac.getVelocity().z * horizontal.getValue() / 100f)", "(pac.getVelocity().z * horizontal.getValue() / 100f)")
               velocity.write_text(t, encoding="utf-8")
+
+          aw = Path("src/main/resources/thunderhack.accesswidener")
+          if aw.exists():
+              invalid = (
+                  "PlayerPositionLookS2CPacket pitch F",
+                  "PlayerPositionLookS2CPacket yaw F",
+                  "ChunkBuilder$ChunkData nonEmptyLayers",
+                  "ChunkBuilder$ChunkData occlusionGraph",
+                  "LimbAnimator pos F",
+                  "LivingEntity tryUseTotem",
+              )
+              lines = aw.read_text(encoding="utf-8").splitlines()
+              aw.write_text("\n".join(line for line in lines if not any(key in line for key in invalid)) + "\n", encoding="utf-8")
 
           mixin_file = Path("src/main/resources/thunderhack.mixins.json")
           if mixin_file.exists():
