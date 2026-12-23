@@ -1307,6 +1307,9 @@ jobs:
               s = re.sub(r'super\.mouseDragged\(mouseX,\s*mouseY,\s*\w+,\s*deltaX,\s*deltaY\)', 'super.mouseDragged(click, deltaX, deltaY)', s)
               s = re.sub(r'super\.keyPressed\(keyCode,\s*scanCode,\s*modifiers\)', 'super.keyPressed(input)', s)
               s = re.sub(r'super\.keyReleased\(keyCode,\s*scanCode,\s*modifiers\)', 'super.keyReleased(input)', s)
+              if p.name == 'Trails.java':
+                  s = re.sub(r'case Stars, Bloom, Hearts ->\s*default ->',
+                             'case Stars, Bloom, Hearts -> { } default ->', s)
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
