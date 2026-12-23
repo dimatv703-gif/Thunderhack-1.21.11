@@ -2519,14 +2519,13 @@ jobs:
           import re
 
           root = Path("src/main/java")
+          nl = chr(10)
+          bs = chr(92)
           for p in root.rglob("*.java"):
               s = p.read_text(encoding="utf-8")
               original = s
-
-              # Do not cache MinecraftClient.getInstance() in interface/static fields:
-              # several managers are loaded before the client singleton exists.
-              s = s.replace("import static thunder.hack.core.manager.IManager.mc;\\n", "")
-              s = s.replace("import static thunder.hack.features.modules.Module.mc;\\n", "")
+              s = s.replace("import static thunder.hack.core.manager.IManager.mc;" + nl, "")
+              s = s.replace("import static thunder.hack.features.modules.Module.mc;" + nl, "")
               s = s.replace("IManager.mc", "MinecraftClient.getInstance()")
               s = s.replace("Module.mc", "MinecraftClient.getInstance()")
 
@@ -2534,40 +2533,39 @@ jobs:
                   "import static thunder.hack.core.manager.IManager.mc;" in original or
                   "import static thunder.hack.features.modules.Module.mc;" in original or
                   p.name == "Module.java"):
-                  s = re.sub(r"\\bmc\\.", "MinecraftClient.getInstance().", s)
+                  s = re.sub(bs + "bmc" + bs + ".", "MinecraftClient.getInstance().", s)
 
               if p.name == "Module.java":
-                  s = re.sub(r"\\s*public static final MinecraftClient mc = MinecraftClient\\.getInstance\\(\\);\\s*", "\\n", s)
+                  s = nl.join(line for line in s.split(nl)
+                               if line.strip() != "public static final MinecraftClient mc = MinecraftClient.getInstance();")
 
               if s != original and "MinecraftClient.getInstance()" in s and "import net.minecraft.client.MinecraftClient;" not in s:
                   first_import = s.find("import ")
                   if first_import >= 0:
-                      s = s[:first_import] + "import net.minecraft.client.MinecraftClient;\\n" + s[first_import:]
+                      s = s[:first_import] + "import net.minecraft.client.MinecraftClient;" + nl + s[first_import:]
                   else:
-                      package_end = s.find("\\n", s.find("package "))
-                      s = s[:package_end + 1] + "\\nimport net.minecraft.client.MinecraftClient;\\n" + s[package_end + 1:]
+                      package_end = s.find(nl, s.find("package "))
+                      s = s[:package_end + 1] + nl + "import net.minecraft.client.MinecraftClient;" + nl + s[package_end + 1:]
 
               if s != original:
                   p.write_text(s, encoding="utf-8")
 
-          # 1.21.11 WorldChunk#setBlockState uses integer flags, not boolean moved.
           p = root / "thunder/hack/injection/MixinWorldChunk.java"
           s = p.read_text(encoding="utf-8")
           s = s.replace("BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir",
                         "BlockState state, int flags, CallbackInfoReturnable<BlockState> cir")
           p.write_text(s, encoding="utf-8")
 
-          # Avoid loading ModuleManager from the client-brand hook before MinecraftClient exists.
           p = root / "thunder/hack/injection/MixinClientBrandRetriever.java"
           s = p.read_text(encoding="utf-8")
           if "import net.minecraft.client.MinecraftClient;" not in s:
               s = s.replace("import net.minecraft.client.ClientBrandRetriever;",
-                            "import net.minecraft.client.ClientBrandRetriever;\\nimport net.minecraft.client.MinecraftClient;")
-          s = s.replace("    private static void getClientModNameHook(CallbackInfoReturnable<String> cir) {",
-                        "    private static void getClientModNameHook(CallbackInfoReturnable<String> cir) {\\n        if (MinecraftClient.getInstance() == null) return;")
+                            "import net.minecraft.client.ClientBrandRetriever;" + nl + "import net.minecraft.client.MinecraftClient;")
+          signature = "    private static void getClientModNameHook(CallbackInfoReturnable<String> cir) {"
+          if "MinecraftClient.getInstance() == null" not in s:
+              s = s.replace(signature, signature + nl + "        if (MinecraftClient.getInstance() == null) return;")
           p.write_text(s, encoding="utf-8")
 
-          # Tick timers can be constructed before a world/player is available.
           p = root / "thunder/hack/utility/TickTimer.java"
           s = p.read_text(encoding="utf-8")
           s = s.replace("time = mc.player == null ? 0 : mc.player.age;",
