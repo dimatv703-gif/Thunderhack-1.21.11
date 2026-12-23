@@ -279,7 +279,8 @@ public class Chams extends Module {
 
     @EventHandler
     public void onRenderHands(EventHeldItemRenderer e) {
-        if (handItems.getValue())
-            RenderSystem.setShaderColor(handItemsColor.getValue().getRed() / 255f, handItemsColor.getValue().getGreen() / 255f, handItemsColor.getValue().getBlue() / 255f, handItemsColor.getValue().getAlpha() / 255f);
+        if (handItems.getValue()) {
+            // Held-item tint is handled by the 1.21.11 render pipeline.
+        }
     }
 }
