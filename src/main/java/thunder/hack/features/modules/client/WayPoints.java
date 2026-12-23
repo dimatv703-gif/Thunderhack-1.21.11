@@ -1,6 +1,7 @@
 package thunder.hack.features.modules.client;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -30,7 +31,7 @@ public final class WayPoints extends Module {
                 if ((mc.isInSingleplayer() && wp.getServer().equals("SinglePlayer"))
                         || (mc.getNetworkHandler().getServerInfo() != null && !mc.getNetworkHandler().getServerInfo().address.contains(wp.getServer()))) continue;
                 if (!mc.world.getRegistryKey().getValue().getPath().equals(wp.getDimension())) continue;
-                double difX = wp.getX() - mc.player.getPos().x;
+                double difX = wp.getX() - mc.player.getEntityPos().x;
                 double difZ = wp.getZ() - mc.player.getPos().z;
                 float yaw = (float) MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(difZ, difX)) - 90.0);
                 double plYaw = MathHelper.wrapDegrees(mc.player.getYaw());
@@ -57,10 +58,10 @@ public final class WayPoints extends Module {
                 String distance = String.format("%.0f", Math.sqrt(mc.player.squaredDistanceTo(wp.getX(), wp.getY(), wp.getZ()))) + "m";
                 float tagX3 = (float) ((posX + diff - FontRenderers.sf_bold_mini.getStringWidth(distance) / 2) * 1);
 
-                context.getMatrices().push();
-                context.getMatrices().translate(posX - 10, (posY - 35), 0);
-                context.drawTexture(TextureStorage.waypoint, 0, 0, 20, 20, 0, 0, 20, 20, 20, 20);
-                context.getMatrices().pop();
+                context.getMatrices().pushMatrix();
+                context.getMatrices().translate((float)posX - 10f, (float)posY - 35f);
+                context.drawTexture(RenderPipelines.GUI_TEXTURED, TextureStorage.waypoint, 0, 0, 20, 20, 0, 0, 20, 20, 20, 20);
+                context.getMatrices().popMatrix();
 
                 FontRenderers.sf_bold_mini.drawString(context.getMatrices(), wp.getName(), tagX, (float) posY - 10, -1);
                 FontRenderers.sf_bold_mini.drawString(context.getMatrices(), Formatting.GRAY + coords, tagX2, (float) posY - 2, -1);
