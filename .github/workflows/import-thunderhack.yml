@@ -1540,6 +1540,97 @@ jobs:
               if p.name == 'ItemSelectWindow.java':
                   s = s.replace('BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());',
                                 'thunder.hack.utility.render.ThunderRenderLayers.guiColor().draw(bufferBuilder.end());')
+              if p.name == 'Render2DEngine.java':
+                  marker = '    public static void renderTexture(MatrixStack matrices, Texture texture,'
+                  overload = '''    public static void renderTexture(MatrixStack matrices, Identifier texture, double x0, double y0, double width, double height, float u, float v, double regionWidth, double regionHeight, double textureWidth, double textureHeight) {
+          double x1 = x0 + width, y1 = y0 + height;
+          Matrix4f matrix = matrices.peek().getPositionMatrix();
+          BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+          buffer.vertex(matrix, (float) x0, (float) y1, 0).texture(u / (float) textureWidth, (v + (float) regionHeight) / (float) textureHeight).color(-1);
+          buffer.vertex(matrix, (float) x1, (float) y1, 0).texture((u + (float) regionWidth) / (float) textureWidth, (v + (float) regionHeight) / (float) textureHeight).color(-1);
+          buffer.vertex(matrix, (float) x1, (float) y0, 0).texture((u + (float) regionWidth) / (float) textureWidth, v / (float) textureHeight).color(-1);
+          buffer.vertex(matrix, (float) x0, (float) y0, 0).texture(u / (float) textureWidth, v / (float) textureHeight).color(-1);
+          ThunderRenderLayers.guiTextured(texture).draw(buffer.end());
+      }
+
+'''
+                  if marker in s and 'MatrixStack matrices, Identifier texture, double x0' not in s:
+                      s = s.replace(marker, overload + marker)
+              if p.name == 'MixinClientWorld.java':
+                  s = s.replace('event.getId()', 'event.id()')
+              if p.name == 'MixinCapeFeatureRenderer.java':
+                  s = s.replace('prevBodyYaw', 'lastBodyYaw')
+              if p.name == 'MixinHandledScreen.java':
+                  s = s.replace('ShulkerBoxBlock.getColor(stack.getItem())', '((ShulkerBoxBlock) bi.getBlock()).getColor()')
+                  s = s.replace('DiffuseLighting.enableGuiDepthLighting();', '')
+                  s = s.replace('DiffuseLighting.disableGuiDepthLighting();', '')
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, itemStack,', 'context.drawStackOverlay(mc.textRenderer, itemStack,')
+                  s = re.sub(r'RenderSystem\.texParameter\([^;]+;\s*', '', s)
+                  s = s.replace('client.gameRenderer.getMapRenderer().draw(context.getMatrices(), consumer, (MapIdComponent) stack.get(DataComponentTypes.MAP_ID), mapState, false, 0xF000F0);', '')
+                  s = s.replace('context.getMatrices().push();', 'context.getMatrices().pushMatrix();')
+                  s = s.replace('context.getMatrices().pop();', 'context.getMatrices().popMatrix();')
+                  s = s.replace('context.getMatrices().translate(x1, y1, z);', 'context.getMatrices().translate(x1, y1);')
+                  s = s.replace('context.getMatrices().scale((float) scale, (float) scale, 0);', 'context.getMatrices().scale((float) scale, (float) scale);')
+              if p.name == 'MixinGameRenderer.java':
+                  s = s.replace('RenderSystem.getProjectionMatrix()', 'mc.gameRenderer.getBasicProjectionMatrix(mc.options.getFov().getValue())')
+                  s = s.replace('RenderSystem.applyModelViewMatrix();', '')
+                  s = s.replace('mc.getProfiler().pop();', '')
+              if p.name == 'MixinScreen.java':
+                  s = s.replace('clientClickEvent.getValue()', 'clientClickEvent.command()')
+                  s = s.replace('style.getClickEvent().getValue()', '((ClientClickEvent) style.getClickEvent()).command()')
+              if p.name == 'MixinPlayerListEntry.java':
+                  s = s.replace('import net.minecraft.client.util.SkinTextures;', 'import net.minecraft.entity.player.SkinTextures;')
+                  s = s.replace('profile.getName()', 'profile.name()')
+                  s = s.replace('new SkinTextures(prev.texture(), prev.textureUrl(), customCapeTexture, customCapeTexture, prev.model(), prev.secure())',
+                                'new SkinTextures(prev.body(), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), prev.model(), prev.secure())')
+              if p.name == 'MixinInGameHud.java':
+                  if 'import thunder.hack.utility.render.Render2DEngine;' not in s:
+                      s = s.replace('package thunder.hack.injection;', 'package thunder.hack.injection;\n\nimport thunder.hack.utility.render.Render2DEngine;')
+              if p.name == 'MixinWorldChunk.java':
+                  s = s.replace('world.isClient', 'world.isClient()')
+              if p.name == 'MixinMinecraftClient.java':
+                  s = s.replace('nativeImage.copyPixelsRgba()', 'nativeImage.copyPixelsAbgr()')
+              if p.name == 'OptifineCapes.java':
+                  s = s.replace('player.getId()', 'player.id()').replace('player.getName()', 'player.name()')
+                  s = s.replace('MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("th-cape-" + uuid, nIBT)', 'registerCapeTexture(uuid, nIBT)')
+                  s = s.replace('new NativeImageBackedTexture(parseCape(cape))', 'new NativeImageBackedTexture(() -> "optifine-cape", parseCape(cape))')
+                  s = s.replace('imgNew.setColor(x, y, image.getColor(x, y));', 'imgNew.setColorArgb(x, y, image.getColorArgb(x, y));')
+                  if 'registerCapeTexture(uuid, nIBT)' in s and 'private static Identifier registerCapeTexture' not in s:
+                      marker = '    public static NativeImageBackedTexture getCapeFromURL'
+                      helper = '    private static Identifier registerCapeTexture(String uuid, NativeImageBackedTexture texture) {\n        Identifier id = Identifier.of("thunderhack", "capes/" + uuid);\n        MinecraftClient.getInstance().getTextureManager().registerTexture(id, texture);\n        return id;\n    }\n\n'
+                      s = s.replace(marker, helper + marker)
+              if p.name == 'InventoryUtility.java':
+                  s = re.sub(r'mc\.world\.getRegistryManager\(\)\.get\(Enchantments\.([A-Z_]+)\.getRegistryRef\(\)\)\.getEntry\(Enchantments\.\1\)\.get\(\)',
+                             r'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.\1)', s)
+                  if 'import net.minecraft.registry.RegistryKeys;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.registry.RegistryKeys;\nimport net.minecraft.', 1)
+              if p.name == 'ExplosionUtility.java':
+                  s = s.replace('    public static Explosion explosion;\n', '')
+                  s = s.replace('import thunder.hack.injection.accesors.IExplosion;\n', '')
+                  s = re.sub(r'\s*if \(explosion == null\)\s*explosion = new Explosion\([^;]+;\s*', '\n', s)
+                  s = re.sub(r'\s*\(\(IExplosion\) explosion\)\.set[XYZ]\(explosionPos\.[xyz]\);\s*', '\n', s)
+                  s = re.sub(r'\s*if \(\(\(IExplosion\) explosion\)\.getWorld\(\) != mc\.world\) \(\(IExplosion\) explosion\)\.setWorld\(mc\.world\);\s*', '\n', s)
+                  s = s.replace('!target.isImmuneToExplosion(explosion) && !target.isInvulnerable()', '!target.isInvulnerable()')
+                  s = s.replace('((IExplosion) explosion).getDamageSource()', 'Explosion.createDamageSource(mc.world, mc.player)')
+                  s = s.replace('EntityAttributes.GENERIC_ARMOR_TOUGHNESS', 'EntityAttributes.ARMOR_TOUGHNESS')
+                  s = s.replace('target.getArmorItems()', 'java.util.List.of(target.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD), target.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), target.getEquippedStack(net.minecraft.entity.EquipmentSlot.LEGS), target.getEquippedStack(net.minecraft.entity.EquipmentSlot.FEET))')
+                  s = re.sub(r'mc\.world\.getRegistryManager\(\)\.get\(Enchantments\.([A-Z_]+)\.getRegistryRef\(\)\)\.getEntry\(Enchantments\.\1\)\.get\(\)',
+                             r'mc.world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.\1)', s)
+              if p.name == 'PredictUtility.java':
+                  old = 'PlayerEntity copyEntity = new PlayerEntity(mc.world, original.getBlockPos(), original.getYaw(), new GameProfile(UUID.fromString("66123666-1234-5432-6666-667563866600"), "PredictEntity339")) {\n            @Override\n            public boolean isSpectator() {\n                return false;\n            }\n\n            @Override\n            public boolean isCreative() {\n                return false;\n            }\n        };'
+                  new = 'PlayerEntity copyEntity = new net.minecraft.client.network.OtherClientPlayerEntity((net.minecraft.client.world.ClientWorld) mc.world, new GameProfile(UUID.fromString("66123666-1234-5432-6666-667563866600"), "PredictEntity339"));'
+                  s = s.replace(old, new)
+                  s = s.replace('copyEntity.prevX = original.prevX;', '').replace('copyEntity.prevY = original.prevY;', '').replace('copyEntity.prevZ = original.prevZ;', '')
+              if p.name == 'Particles.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.star);', '')
+                  s = s.replace('Render2DEngine.renderTexture(matrices, x + size / 2f,', 'Render2DEngine.renderTexture(matrices, TextureStorage.star, x + size / 2f,')
+              if p.name in ('ParentElement.java', 'ItemSelectElement.java'):
+                  if 'import thunder.hack.utility.render.Render2DEngine;' not in s:
+                      s = s.replace('package thunder.hack.gui.clickui.impl;', 'package thunder.hack.gui.clickui.impl;\n\nimport thunder.hack.utility.render.Render2DEngine;')
+              if p.name == 'ModuleButton.java':
+                  s = s.replace('TargetHud.sizeAnimation(Render2DEngine.from2D(context.getMatrices()), x + width / 2f + 6, y + height / 2f - 12, ticksOpened < 5 ? Math.clamp(category_animation / offsetY, 0f, 1f) : 1f);', '')
+              if p.name == 'ItemSelectWindow.java':
+                  s = s.replace('BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());', 'thunder.hack.utility.render.ThunderRenderLayers.guiColor().draw(bufferBuilder.end());')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
