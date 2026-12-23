@@ -2528,7 +2528,7 @@ jobs:
               # Remove static MinecraftClient snapshots from shared base classes.
               if p.name in ("Module.java", "Command.java"):
                   s = nl.join(line for line in s.split(nl)
-                               if not re.search(r"public static final MinecraftClient mc = MinecraftClient.getInstance\(\);", line))
+                               if not re.search(r"(?:public|protected|private)?\s*static\s+final\s+MinecraftClient mc = MinecraftClient.getInstance\(\);", line))
 
               # Files with their own local/parameter named mc must keep that local variable.
               has_local_mc = re.search(r"\bMinecraftClient\s+mc\b|\bvar\s+mc\b", s) is not None
