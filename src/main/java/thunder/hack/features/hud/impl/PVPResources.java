@@ -20,7 +20,7 @@ public class PVPResources extends HudElement {
 
     public void onRender2D(DrawContext context) {
         super.onRender2D(context);
-        net.minecraft.client.util.math.net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
+        net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
         Render2DEngine.drawHudBase(matrices, getPosX(), getPosY(), 50, 50, HudEditor.hudRound.getValue());
 
         setBounds(getPosX(), getPosY(), 50, 50);
