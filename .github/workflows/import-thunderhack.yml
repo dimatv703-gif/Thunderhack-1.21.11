@@ -327,9 +327,9 @@ jobs:
               # Convert every selected-slot write before replacing legacy reads.
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.selectedSlot\s*=\s*([^;]+);',
                          r'\1.getInventory().setSelectedSlot(\2);', s)
-              # Earlier migration passes can already have converted the left side to getSelectedSlot().
-              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.getSelectedSlot\(\)\s*=\s*([^;]+);',
-                         r'\1.getInventory().setSelectedSlot(\2);', s)
+              # Convert only true assignments, never equality comparisons.
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\\.]*?\\.getInventory\\(\\))\\.getSelectedSlot\\(\\)\\s*(?<![=])=(?!=)\\s*([^;]+);',
+                         r'\\1.setSelectedSlot(\\2);', s)
               # Input is now an immutable PlayerInput record; writes to legacy axes are removed,
               # reads use the current movement vector.
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.input\.(?:movementForward|movementSideways)\s*=\s*[^;]+;', '', s)
