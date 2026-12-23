@@ -25,7 +25,7 @@ public class Speedometer extends HudElement {
 
     public void onRender2D(DrawContext context) {
         super.onRender2D(context);
-        net.minecraft.client.util.math.net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
+        net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
 
         String str = "Speed " + Formatting.WHITE;
         if (!bps.getValue()) {
