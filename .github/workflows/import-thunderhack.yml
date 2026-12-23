@@ -450,6 +450,31 @@ jobs:
                       pos = start + len(replacement)
                   else:
                       pos = i
+              # Packet mixin interfaces are applied at runtime; bridge casts through Object for javac.
+              s = s.replace('(IExplosionS2CPacket) explosion', '(IExplosionS2CPacket) (Object) explosion')
+              s = s.replace('(IPlayerPositionLookS2CPacket) pac', '(IPlayerPositionLookS2CPacket) (Object) pac')
+              # Sneak press/release commands were removed from the 1.21.11 protocol enum.
+              s = s.replace('sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.PRESS_SHIFT_KEY));',
+                            'mc.options.sneakKey.setPressed(true);')
+              s = s.replace('sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.RELEASE_SHIFT_KEY));',
+                            'mc.options.sneakKey.setPressed(false);')
+              # DrawContext's 2D matrix is adapted for legacy font helpers.
+              if p.name in ('Cooldowns.java', 'PotionHud.java', 'MemoryHud.java', 'Companion.java'):
+                  s = s.replace('FontRenderers.sf_bold.drawCenteredString(context.getMatrices(),',
+                                'FontRenderers.sf_bold.drawCenteredString(Render2DEngine.from2D(context.getMatrices()),')
+                  s = s.replace('FontRenderers.sf_bold_mini.drawCenteredString(context.getMatrices(),',
+                                'FontRenderers.sf_bold_mini.drawCenteredString(Render2DEngine.from2D(context.getMatrices()),')
+              if p.name == 'Companion.java':
+                  s = s.replace('context.drawTexture(TextureStorage.boykisser,',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.boykisser,')
+                  s = s.replace('context.drawTexture(TextureStorage.paimon,',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.paimon,')
+                  s = s.replace('context.drawTexture(TextureStorage.baltika,',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.baltika,')
+                  s = s.replace('context.drawTexture(TextureStorage.kowk,',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.kowk,')
+              if p.name == 'PlaceModule.java':
+                  s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PopChams.java':
