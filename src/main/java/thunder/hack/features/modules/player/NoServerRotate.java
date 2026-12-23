@@ -16,7 +16,7 @@ public class NoServerRotate extends Module {
         if (fullNullCheck()) return;
         if (e.getPacket() instanceof PlayerPositionLookS2CPacket pac) {
             ((IPlayerPositionLookS2CPacket) (Object) pac).setYaw(mc.player.getYaw());
-            ((IPlayerPositionLookS2CPacket) pac).setPitch(mc.player.getPitch());
+            ((IPlayerPositionLookS2CPacket) (Object) pac).setPitch(mc.player.getPitch());
         }
     }
 }
