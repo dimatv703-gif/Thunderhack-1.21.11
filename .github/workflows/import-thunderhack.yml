@@ -228,22 +228,6 @@ jobs:
                   s = s.replace('n.render(context.getMatrices(),', 'n.render(new MatrixStack(),')
                   if 'import net.minecraft.client.util.math.MatrixStack;' not in s:
                       s = s.replace('import net.minecraft.', 'import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.', 1)
-              if p.name == 'Render2DEngine.java':
-                  method = '''
-              public static MatrixStack from2D(org.joml.Matrix3x2fStack source) {
-                  float sx = (float) Math.sqrt(source.m00() * source.m00() + source.m01() * source.m01());
-                  float determinant = source.m00() * source.m11() - source.m01() * source.m10();
-                  float sy = sx == 0.0f ? 1.0f : determinant / sx;
-                  float angle = (float) Math.atan2(source.m01(), source.m00());
-                  MatrixStack result = new MatrixStack();
-                  result.translate(source.m20(), source.m21(), 0.0f);
-                  result.multiply(RotationAxis.POSITIVE_Z.rotation(angle));
-                  result.scale(sx, sy, 1.0f);
-                  return result;
-              }
-
-          '''
-                  s = s.replace('    public static void addWindow(MatrixStack stack, Rectangle r1) {', method + '    public static void addWindow(MatrixStack stack, Rectangle r1) {')
               if p.name == 'NotificationManager.java':
                   s = s.replace('new MatrixStack()', 'thunder.hack.utility.render.Render2DEngine.from2D(context.getMatrices())')
               if p.name == 'DurabilityAlert.java':
