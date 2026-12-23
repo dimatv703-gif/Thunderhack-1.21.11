@@ -1164,6 +1164,62 @@ jobs:
                           del lines[index + 1:index + 3]
                           break
                   s = '\n'.join(lines) + '\n'
+              if p.name == 'PotionHud.java':
+                  if 'import net.minecraft.util.Identifier;' not in s:
+                      s = s.replace('package thunder.hack.features.hud.impl;', 'package thunder.hack.features.hud.impl;\n\nimport net.minecraft.util.Identifier;')
+              if p.name == 'NameTags.java':
+                  s = s.replace('if (null != null) ownerName = null.toString();', 'continue;')
+                  s = s.replace('RenderSystem.texParameter(', 'com.mojang.blaze3d.opengl.GlStateManager._texParameter(')
+              if p.name == 'Chams.java':
+                  s = s.replace('livingEntity2.prevBodyYaw', 'livingEntity2.lastBodyYaw')
+              if p.name == 'PlayerEntityCopy.java':
+                  s = re.sub(r'\s*dataTracker\.set\(PLAYER_MODEL_PARTS, mc\.player\.getDataTracker\(\)\.get\(PLAYER_MODEL_PARTS\)\);', '', s)
+              if p.name == 'Blink.java':
+                  s = re.sub(r'\s*mc\.world\.spawnEntity\(new ClientPlayerEntity\([^;]+;\s*', '\n', s)
+              if p.name == 'Trails.java':
+                  s = s.replace('RenderSystem.enableDepthTest();', 'GlStateManager._enableDepthTest();')
+                  s = s.replace('RenderSystem.depthMask(false);', 'GlStateManager._depthMask(false);')
+                  s = s.replace('RenderSystem.depthMask(true);', 'GlStateManager._depthMask(true);')
+                  s = s.replace('RenderSystem.setShader(GameRenderer::getPositionTexProgram);', '')
+                  s = s.replace('player.getPos()', 'new Vec3d(player.getX(), player.getY(), player.getZ())')
+              if p.name == 'Strafe.java':
+                  s = s.replace('.getId() == mc.player.getId()', '.getEntityId() == mc.player.getId()')
+              if p.name == 'Hotbar.java':
+                  s = re.sub(r'mc\.getProfiler\(\)\.push\([^;]+;\s*', '', s)
+                  s = re.sub(r'mc\.getProfiler\(\)\.pop\(\);\s*', '', s)
+              if p.name == 'Aura.java':
+                  s = s.replace('EntityAttributes.GENERIC_ATTACK_SPEED', 'EntityAttributes.ATTACK_SPEED')
+                  s = s.replace('mc.player.prevPitch', 'mc.player.lastPitch')
+                  s = s.replace('ent.getPos()', 'new Vec3d(ent.getX(), ent.getY(), ent.getZ())')
+                  s = s.replace('e.getArmorItems()', 'e.getEquippedItems()')
+                  s = s.replace('return handItem instanceof SwordItem || handItem instanceof AxeItem || handItem instanceof TridentItem;',
+                                'return handItem.getComponents().contains(net.minecraft.component.DataComponentTypes.WEAPON);')
+              if p.name == 'ESP.java':
+                  s = s.replace('be.getEntityPos()', 'be.getPos()')
+                  s = s.replace('pearl.getPos()', 'new Vec3d(pearl.getX(), pearl.getY(), pearl.getZ())')
+                  s = s.replace('context.getMatrices().peek().getPositionMatrix()', 'Render2DEngine.from2D(context.getMatrices()).peek().getPositionMatrix()')
+              if p.name == 'BoatFly.java':
+                  s = s.replace('boat.getPos()', 'new Vec3d(boat.getX(), boat.getY(), boat.getZ())')
+              if p.name == 'Step.java':
+                  s = s.replace('EntityAttributes.GENERIC_STEP_HEIGHT', 'EntityAttributes.STEP_HEIGHT')
+              if p.name == 'XRay.java':
+                  s = s.replace('mc.player.getMainHandStack().getItem() instanceof PickaxeItem',
+                                'mc.player.getMainHandStack().getComponents().contains(net.minecraft.component.DataComponentTypes.TOOL)')
+              if p.name == 'Burrow.java':
+                  s = re.sub(r'double x = packet\.getX\(\);\s*double y = packet\.getY\(\);\s*double z = packet\.getZ\(\);\s*if \(packet\.getFlags\(\)\.contains\(PositionFlag\.X\)\) x \+= mc\.player\.getX\(\);\s*if \(packet\.getFlags\(\)\.contains\(PositionFlag\.Y\)\) y \+= mc\.player\.getY\(\);\s*if \(packet\.getFlags\(\)\.contains\(PositionFlag\.Z\)\) z \+= mc\.player\.getZ\(\);',
+                             'double x = mc.player.getX();\n            double y = mc.player.getY();\n            double z = mc.player.getZ();', s)
+                  s = s.replace('new PlayerMoveC2SPacket.LookAndOnGround(r[0], r[1], onGround.getValue())',
+                                'new PlayerMoveC2SPacket.LookAndOnGround(r[0], r[1], onGround.getValue(), false)')
+              if p.name == 'HelpCommand.java':
+                  s = s.replace('mc.player.sendMessage(Text.literal(message), false)', 'mc.player.sendMessage(Text.literal(message))')
+              if p.name == 'RctCommand.java':
+                  s = s.replace('mc.player.getScoreboard()', 'mc.world.getScoreboard()')
+              if p.name == 'HorseSpeedCommand.java':
+                  s = s.replace('horse.isSaddled()', '!horse.getEquippedStack(net.minecraft.entity.EquipmentSlot.SADDLE).isEmpty()')
+              if p.name == 'KitCommand.java':
+                  s = s.replace('mc.player.getInventory().main', 'mc.player.getInventory().getMainStacks()')
+              if p.name == 'AbstractCategory.java':
+                  s = s.replace('    public void init() {', '    protected int lastX, lastY;\n\n    public void init() {')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
