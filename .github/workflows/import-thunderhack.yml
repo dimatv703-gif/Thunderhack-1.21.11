@@ -1551,9 +1551,9 @@ jobs:
           buffer.vertex(matrix, (float) x1, (float) y0, 0).texture((u + (float) regionWidth) / (float) textureWidth, v / (float) textureHeight).color(-1);
           buffer.vertex(matrix, (float) x0, (float) y0, 0).texture(u / (float) textureWidth, v / (float) textureHeight).color(-1);
           ThunderRenderLayers.guiTextured(texture).draw(buffer.end());
-      }
+          }
 
-'''
+                  '''
                   if marker in s and 'MatrixStack matrices, Identifier texture, double x0' not in s:
                       s = s.replace(marker, overload + marker)
               if p.name == 'MixinClientWorld.java':
