@@ -473,6 +473,106 @@ jobs:
                                 'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.baltika,')
                   s = s.replace('context.drawTexture(TextureStorage.kowk,',
                                 'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.kowk,')
+              if p.name == 'Velocity.java':
+                  start = s.find('        if (e.getPacket() instanceof EntityVelocityUpdateS2CPacket pac)')
+                  end = s.find('        // EXPLOSION', start)
+                  if start >= 0 and end > start:
+                      block = '''        if (e.getPacket() instanceof EntityVelocityUpdateS2CPacket pac) {
+                      if (pac.getEntityId() == mc.player.getId() && (!onlyAura.getValue() || ModuleManager.aura.isEnabled())) {
+                          net.minecraft.util.math.Vec3d velocity = pac.getVelocity();
+                          switch (mode.getValue()) {
+                              case Matrix -> {
+                                  if (!flag) { e.cancel(); flag = true; }
+                                  else { flag = false; ((ISPacketEntityVelocity) (Object) pac).setVelocity(new net.minecraft.util.math.Vec3d((int) (velocity.x * -0.1), velocity.y, (int) (velocity.z * -0.1))); }
+                              }
+                              case Redirect -> {
+                                  double[] motion = MovementUtility.forward(Math.abs(velocity.x) + Math.abs(velocity.z));
+                                  ((ISPacketEntityVelocity) (Object) pac).setVelocity(new net.minecraft.util.math.Vec3d((int) motion[0], 0, (int) motion[1]));
+                              }
+                              case Custom -> ((ISPacketEntityVelocity) (Object) pac).setVelocity(new net.minecraft.util.math.Vec3d((int) (velocity.x * horizontal.getValue() / 100f), (int) (velocity.y * vertical.getValue() / 100f), (int) (velocity.z * horizontal.getValue() / 100f)));
+                              case Sunrise -> { e.cancel(); sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(mc.player.getX(), -999.0, mc.player.getZ(), true)); }
+                              case Cancel -> e.cancel();
+                              case Jump -> ((ISPacketEntityVelocity) (Object) pac).setVelocity(new net.minecraft.util.math.Vec3d((int) (velocity.x * horizontal.getValue() / 100f), velocity.y, (int) (velocity.z * horizontal.getValue() / 100f)));
+                              case OldGrim -> { e.cancel(); grimTicks = 6; }
+                              case GrimNew -> { e.cancel(); flag = true; }
+                          }
+                      }
+                  }
+
+          '''
+                      s = s[:start] + block + s[end:]
+                  start = s.find('        if (e.getPacket() instanceof ExplosionS2CPacket explosion')
+                  end = s.find('        // PING', start)
+                  if start >= 0 and end > start:
+                      block = '''        if (e.getPacket() instanceof ExplosionS2CPacket explosion && explosions.getValue()) {
+                      net.minecraft.util.math.Vec3d knockback = explosion.playerKnockback().orElse(net.minecraft.util.math.Vec3d.ZERO);
+                      switch (mode.getValue()) {
+                          case Cancel -> ((IExplosionS2CPacket) (Object) explosion).setPlayerKnockback(java.util.Optional.of(net.minecraft.util.math.Vec3d.ZERO));
+                          case Custom -> ((IExplosionS2CPacket) (Object) explosion).setPlayerKnockback(java.util.Optional.of(new net.minecraft.util.math.Vec3d(knockback.x * horizontal.getValue() / 100f, knockback.y * vertical.getValue() / 100f, knockback.z * horizontal.getValue() / 100f)));
+                          case GrimNew -> { ((IExplosionS2CPacket) (Object) explosion).setPlayerKnockback(java.util.Optional.of(net.minecraft.util.math.Vec3d.ZERO)); flag = true; }
+                      }
+                  }
+
+          '''
+                      s = s[:start] + block + s[end:]
+              if p.name == 'ISPacketEntityVelocity.java':
+                  s = '''package thunder.hack.injection.accesors;
+
+          import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+          import net.minecraft.util.math.Vec3d;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.Mutable;
+          import org.spongepowered.asm.mixin.gen.Accessor;
+
+          @Mixin(EntityVelocityUpdateS2CPacket.class)
+          public interface ISPacketEntityVelocity {
+              @Accessor("velocity") Vec3d getVelocity();
+              @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);
+          }
+          '''
+              if p.name == 'IExplosionS2CPacket.java':
+                  s = '''package thunder.hack.injection.accesors;
+
+          import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
+          import net.minecraft.util.math.Vec3d;
+          import java.util.Optional;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.Mutable;
+          import org.spongepowered.asm.mixin.gen.Accessor;
+
+          @Mixin(ExplosionS2CPacket.class)
+          public interface IExplosionS2CPacket {
+              @Accessor("playerKnockback") Optional<Vec3d> getPlayerKnockback();
+              @Mutable @Accessor("playerKnockback") void setPlayerKnockback(Optional<Vec3d> velocity);
+          }
+          '''
+              if p.name == 'IPlayerPositionLookS2CPacket.java':
+                  s = '''package thunder.hack.injection.accesors;
+
+          import net.minecraft.entity.EntityPosition;
+          import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.Mutable;
+          import org.spongepowered.asm.mixin.gen.Accessor;
+
+          @Mixin(PlayerPositionLookS2CPacket.class)
+          public interface IPlayerPositionLookS2CPacket {
+              @Accessor("change") EntityPosition getChange();
+              @Mutable @Accessor("change") void setChange(EntityPosition change);
+          }
+          '''
+              if p.name == 'PacketFly.java':
+                  s = s.replace('pac.getTeleportId()', 'pac.teleportId()')
+                  s = s.replace('pac.getX()', 'pac.change().position().x')
+                  s = s.replace('pac.getY()', 'pac.change().position().y')
+                  s = s.replace('pac.getZ()', 'pac.change().position().z')
+                  s = s.replace('((IPlayerPositionLookS2CPacket) (Object) pac).setYaw(mc.player.getYaw());\n            ((IPlayerPositionLookS2CPacket) (Object) pac).setPitch(mc.player.getPitch());',
+                                '((IPlayerPositionLookS2CPacket) (Object) pac).setChange(pac.change().withRotation(mc.player.getYaw(), mc.player.getPitch()));')
+              if p.name == 'AntiCrash.java':
+                  s = s.replace('exp.getX()', 'exp.center().x').replace('exp.getY()', 'exp.center().y').replace('exp.getZ()', 'exp.center().z').replace('exp.getRadius()', 'exp.radius()')
+                  s = s.replace('pos.getX()', 'pos.change().position().x').replace('pos.getY()', 'pos.change().position().y').replace('pos.getZ()', 'pos.change().position().z').replace('pos.getYaw()', 'pos.change().yaw()').replace('pos.getPitch()', 'pos.change().pitch()')
+              if p.name == 'Velocity.java':
+                  s = s.replace('pac.getId()', 'pac.getEntityId()')
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
