@@ -327,6 +327,23 @@ jobs:
               # Convert every selected-slot write before replacing legacy reads.
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.selectedSlot\s*=\s*([^;]+);',
                          r'\1.getInventory().setSelectedSlot(\2);', s)
+              # Earlier migration passes can already have converted the left side to getSelectedSlot().
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.getSelectedSlot\(\)\s*=\s*([^;]+);',
+                         r'\1.getInventory().setSelectedSlot(\2);', s)
+              # Input is now an immutable PlayerInput record; writes to legacy axes are removed,
+              # reads use the current movement vector.
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.input\.(?:movementForward|movementSideways)\s*=\s*[^;]+;', '', s)
+              s = s.replace('.movementForward', '.getMovementInput().y')
+              s = s.replace('.movementSideways', '.getMovementInput().x')
+              s = s.replace('.prevX', '.lastX').replace('.prevY', '.lastY').replace('.prevZ', '.lastZ').replace('.prevYaw', '.lastYaw')
+              s = s.replace('camera.getPos()', 'camera.getCameraPos()')
+              s = s.replace('mc.getEntityRenderDispatcher().camera.getPos()', 'mc.getEntityRenderDispatcher().camera.getCameraPos()')
+              s = re.sub(r'(new PlayerMoveC2SPacket\.LookAndOnGround\([^;\n]*?),\s*mc\.player\.isOnGround\(\)\)', r'\1, mc.player.isOnGround(), false)', s)
+              s = re.sub(r'(new PlayerMoveC2SPacket\.Full\([^;\n]*?),\s*mc\.player\.isOnGround\(\)\)', r'\1, mc.player.isOnGround(), false)', s)
+              s = re.sub(r'if\s*\(mc\.player\.isSneaking\(\)\)\s*sendPacket\(new ClientCommandC2SPacket\([^;]*RELEASE_SHIFT_KEY[^;]*;\s*', '', s)
+              s = s.replace('.getGameProfile().getName()', '.getGameProfile().name()')
+              s = s.replace('.getProfile().getName()', '.getProfile().name()')
+              s = s.replace('.getSkinTextures().texture()', '.getSkinTextures().body().texturePath()')
               s = s.replace('net.minecraft.client.util.math.net.minecraft.client.util.math.MatrixStack',
                             'net.minecraft.client.util.math.MatrixStack')
               s = s.replace('mc.player.networkHandler.sendCommand(', 'mc.player.networkHandler.sendChatCommand(')
