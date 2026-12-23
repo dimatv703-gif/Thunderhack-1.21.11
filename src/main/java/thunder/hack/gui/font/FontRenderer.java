@@ -18,6 +18,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import thunder.hack.features.modules.client.HudEditor;
 import thunder.hack.utility.render.Render2DEngine;
+import thunder.hack.utility.render.ThunderRenderLayers;
 
 import java.awt.*;
 import java.io.Closeable;
@@ -194,7 +195,7 @@ public class FontRenderer implements Closeable {
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
 
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        
         BufferBuilder bb;
         Matrix4f mat = stack.peek().getPositionMatrix();
         char[] chars = s.toCharArray();
@@ -250,7 +251,7 @@ public class FontRenderer implements Closeable {
                 }
             }
             for (Identifier identifier : GLYPH_PAGE_CACHE.keySet()) {
-                RenderSystem.setShaderTexture(0, identifier);
+                
                 List<DrawEntry> objects = GLYPH_PAGE_CACHE.get(identifier);
 
                 bb = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
@@ -275,7 +276,7 @@ public class FontRenderer implements Closeable {
                     bb.vertex(mat, xo + w, yo + 0, 0).texture(u2, v1).color(cr, cg, cb, a);
                     bb.vertex(mat, xo + 0, yo + 0, 0).texture(u1, v1).color(cr, cg, cb, a);
                 }
-                Render2DEngine.endBuilding(bb);
+                ThunderRenderLayers.guiTextured(identifier).draw(bb.end());
             }
 
             GLYPH_PAGE_CACHE.clear();
