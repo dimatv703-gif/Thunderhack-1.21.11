@@ -1,13 +1,10 @@
 plugins {
 	id 'fabric-loom' version '1.14.1'
 	id 'maven-publish'
-	id 'java'
 }
 
-java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
-}
+sourceCompatibility = JavaVersion.VERSION_21
+targetCompatibility = JavaVersion.VERSION_21
 
 archivesBaseName = project.archives_base_name
 version = project.mod_version
