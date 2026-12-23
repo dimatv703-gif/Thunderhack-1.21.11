@@ -2461,6 +2461,33 @@ jobs:
                   p.write_text(t, encoding='utf-8')
           PY
 
+      - name: Fix 1.21.11 CobwebBlock and HandledScreen mixin descriptors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("src/main/java/thunder/hack/injection")
+
+          p = root / "MixinCobwebBlock.java"
+          s = p.read_text(encoding="utf-8")
+          if "import net.minecraft.entity.EntityCollisionHandler;" not in s:
+              s = s.replace("import net.minecraft.entity.Entity;", "import net.minecraft.entity.Entity;\\nimport net.minecraft.entity.EntityCollisionHandler;")
+          s = s.replace(
+              "Entity entity, CallbackInfo ci)",
+              "Entity entity, EntityCollisionHandler handler, boolean bool, CallbackInfo ci)"
+          )
+          p.write_text(s, encoding="utf-8")
+
+          p = root / "MixinHandledScreen.java"
+          s = p.read_text(encoding="utf-8")
+          if "import net.minecraft.client.gui.Click;" not in s:
+              s = s.replace("import net.minecraft.client.gui.DrawContext;", "import net.minecraft.client.gui.DrawContext;\\nimport net.minecraft.client.gui.Click;")
+          s = s.replace(
+              "private void mouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {",
+              "private void mouseClicked(Click click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {\\n        double mouseX = click.x();\\n        double mouseY = click.y();\\n        int button = click.button();"
+          )
+          p.write_text(s, encoding="utf-8")
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
