@@ -238,7 +238,7 @@ public final class SpeedMine extends Module {
 
 
         if (mc.player.isSubmergedInWater())
-            digSpeed *= (float) mc.player.getAttributeInstance(EntityAttributes.PLAYER_SUBMERGED_MINING_SPEED).getValue();
+            digSpeed *= (float) mc.player.getAttributeInstance(EntityAttributes.SUBMERGED_MINING_SPEED).getValue();
 
         if (!mc.player.isOnGround() && ModuleManager.freeCam.isDisabled())
             digSpeed /= 5;
