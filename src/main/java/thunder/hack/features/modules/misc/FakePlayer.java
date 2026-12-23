@@ -73,9 +73,9 @@ public class FakePlayer extends Module {
     public void onPacketReceive(PacketEvent.Receive e) {
         if (e.getPacket() instanceof ExplosionS2CPacket explosion && fakePlayer != null && fakePlayer.hurtTime == 0) {
             fakePlayer.onDamaged(mc.world.getDamageSources().generic());
-            fakePlayer.setHealth(fakePlayer.getHealth() + fakePlayer.getAbsorptionAmount() - ExplosionUtility.getAutoCrystalDamage(new Vec3d(explosion.getX(), explosion.getY(), explosion.getZ()), fakePlayer, 0, false));
+            fakePlayer.setHealth(fakePlayer.getHealth() + fakePlayer.getAbsorptionAmount() - ExplosionUtility.getAutoCrystalDamage(explosion.center(), fakePlayer, 0, false));
             if (fakePlayer.isDead()) {
-                if (fakePlayer.tryUseTotem(mc.world.getDamageSources().generic())) {
+                if (tryUseFakeTotem()) {
                     fakePlayer.setHealth(10f);
 
 
@@ -107,7 +107,7 @@ public class FakePlayer extends Module {
                 fakePlayer.setHeadYaw(p.yaw);
 
                 fakePlayer.updateTrackedPosition(p.x, p.y, p.z);
-                fakePlayer.updateTrackedPositionAndAngles(p.x, p.y, p.z, p.yaw, p.pitch, 3);
+                fakePlayer.setPosition(p.x, p.y, p.z);
             } else movementTick = 0;
 
             if (autoTotem.getValue() && fakePlayer.getOffHandStack().getItem() != Items.TOTEM_OF_UNDYING)
@@ -143,9 +143,7 @@ public class FakePlayer extends Module {
     @Override
     public void onDisable() {
         if (fakePlayer == null) return;
-        fakePlayer.kill();
-        fakePlayer.setRemoved(Entity.RemovalReason.KILLED);
-        fakePlayer.onRemoved();
+        fakePlayer.discard();
         fakePlayer = null;
         positions.clear();
         deathTime = 0;
@@ -153,4 +151,28 @@ public class FakePlayer extends Module {
 
     private record PlayerState(double x, double y, double z, float yaw, float pitch) {
     }
+    private boolean tryUseFakeTotem() {
+        if (fakePlayer == null) return false;
+        if (fakePlayer.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
+            fakePlayer.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
+        } else {
+            boolean found = false;
+            for (int i = 0; i < fakePlayer.getInventory().size(); i++) {
+                ItemStack stack = fakePlayer.getInventory().getStack(i);
+                if (stack.isOf(Items.TOTEM_OF_UNDYING)) {
+                    stack.decrement(1);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
+        fakePlayer.setHealth(1.0f);
+        fakePlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 900, 1));
+        fakePlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 1));
+        fakePlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 800, 0));
+        return true;
+    }
+
+
 }
