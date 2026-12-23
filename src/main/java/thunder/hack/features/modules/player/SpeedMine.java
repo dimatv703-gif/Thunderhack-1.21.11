@@ -222,7 +222,7 @@ public final class SpeedMine extends Module {
             int slot = getTool(position);
             if (slot != -1) {
                 ItemStack itemstack = mc.player.getInventory().getStack(slot);
-                int efficiencyModifier = EnchantmentHelper.getLevel(mc.world.getRegistryManager().get(Enchantments.EFFICIENCY.getRegistryRef()).getEntry(Enchantments.EFFICIENCY).get(), itemstack);
+                int efficiencyModifier = EnchantmentHelper.getLevel(mc.world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getEntry(Enchantments.EFFICIENCY.getValue()).orElseThrow(), itemstack);
                 if (efficiencyModifier > 0 && !itemstack.isEmpty()) {
                     digSpeed += (float) (StrictMath.pow(efficiencyModifier, 2) + 1);
                 }
@@ -238,7 +238,7 @@ public final class SpeedMine extends Module {
 
 
         if (mc.player.isSubmergedInWater())
-            digSpeed *= (float) mc.player.getAttributeInstance(EntityAttributes.SUBMERGED_MINING_SPEED).getValue();
+            digSpeed *= (float) mc.player.getAttributeValue(EntityAttributes.SUBMERGED_MINING_SPEED);
 
         if (!mc.player.isOnGround() && ModuleManager.freeCam.isDisabled())
             digSpeed /= 5;
@@ -252,7 +252,7 @@ public final class SpeedMine extends Module {
 
         if (mc.world == null
                 || mc.player == null
-                || mc.world.getBlockState(pos).getBlock() instanceof AirBlock)
+                || mc.world.getBlockState(pos).isAir())
             return -1;
 
         for (int i = 9; i < 45; ++i) {
@@ -262,7 +262,7 @@ public final class SpeedMine extends Module {
                 if (!(stack.getMaxDamage() - stack.getDamage() > 10))
                     continue;
 
-                final float digSpeed = EnchantmentHelper.getLevel(mc.world.getRegistryManager().get(Enchantments.PROTECTION.getRegistryRef()).getEntry(Enchantments.EFFICIENCY).get(), stack);
+                final float digSpeed = EnchantmentHelper.getLevel(mc.world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getEntry(Enchantments.EFFICIENCY.getValue()).orElseThrow(), stack);
                 final float destroySpeed = stack.getMiningSpeedMultiplier(mc.world.getBlockState(pos));
 
                 if (digSpeed + destroySpeed > currentFastest) {
@@ -347,7 +347,7 @@ public final class SpeedMine extends Module {
     public boolean isBlockDrop(Entity ent) {
         if (ent instanceof ItemEntity && isOn() && ent.age < 3)
             for (MineAction a : actions)
-                if (a.getPos().toCenterPos().squaredDistanceTo(ent.getPos()) <= 1f)
+                if (a.getPos().toCenterPos().squaredDistanceTo(ent.getEntityPos()) <= 1f)
                     return true;
 
         return false;
