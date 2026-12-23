@@ -863,7 +863,6 @@ jobs:
                   s = s.replace('new PlayerEntityModel<>(', 'new PlayerEntityModel(')
               if p.name == 'BlockESP.java':
                   s = s.replace('mc.cameraEntity.getEyePos()', 'mc.getCameraEntity().getEyePos()')
-              if p.name == 'PlaceModule.java':
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
