@@ -16,6 +16,7 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL40C;
 import thunder.hack.features.modules.client.HudEditor;
 import thunder.hack.gui.font.Texture;
+import thunder.hack.gui.font.FontRenderers;
 import thunder.hack.utility.math.MathUtility;
 import thunder.hack.utility.render.shaders.*;
 
