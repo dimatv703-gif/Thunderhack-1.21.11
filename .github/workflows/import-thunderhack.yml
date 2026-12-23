@@ -54,6 +54,8 @@ jobs:
           old = "sourceCompatibility = JavaVersion.VERSION_21" + nl + "targetCompatibility = JavaVersion.VERSION_21"
           new = "java {" + nl + tab + "sourceCompatibility = JavaVersion.VERSION_21" + nl + tab + "targetCompatibility = JavaVersion.VERSION_21" + nl + "}"
           s = s.replace(old, new)
+          s = s.replace('archivesBaseName = project.archives_base_name', 'base {' + nl + tab + 'archivesName = project.archives_base_name' + nl + '}')
+          s = s.replace('project.archivesBaseName', 'project.archives_base_name')
           open(p, 'w', encoding='utf-8').write(s)
           PY
           cat > gradle.properties <<'EOF'
