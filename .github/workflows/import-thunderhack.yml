@@ -1828,6 +1828,65 @@ jobs:
             Managers.SHADER.renderShader(() -> ((IGameRenderer) mc.gameRenderer).irenderHand(mc.gameRenderer.getCamera(), Render3DEngine.getTickDelta(), matrices.peek().getPositionMatrix()), handsMode.getValue());''', '')
               shaders.write_text(t, encoding="utf-8")
 
+          p = root / "MixinEndCrystalEntityRenderer.java"
+          if p.exists():
+              t = (
+                  "package thunder.hack.injection;\n\n"
+                  "import net.minecraft.client.render.command.OrderedRenderCommandQueue;\n"
+                  "import net.minecraft.client.render.entity.EndCrystalEntityRenderer;\n"
+                  "import net.minecraft.client.render.entity.model.EndCrystalEntityModel;\n"
+                  "import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;\n"
+                  "import net.minecraft.client.render.state.CameraRenderState;\n"
+                  "import net.minecraft.client.util.math.MatrixStack;\n"
+                  "import org.spongepowered.asm.mixin.Final;\n"
+                  "import org.spongepowered.asm.mixin.Mixin;\n"
+                  "import org.spongepowered.asm.mixin.Shadow;\n"
+                  "import org.spongepowered.asm.mixin.injection.At;\n"
+                  "import org.spongepowered.asm.mixin.injection.Inject;\n"
+                  "import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;\n"
+                  "import thunder.hack.core.manager.client.ModuleManager;\n\n"
+                  "@Mixin(EndCrystalEntityRenderer.class)\n"
+                  "public class MixinEndCrystalEntityRenderer {\n"
+                  " @Shadow @Final private EndCrystalEntityModel model;\n"
+                  " @Inject(method = \"render\", at = @At(\"HEAD\"), cancellable = true)\n"
+                  " private void render(EndCrystalEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera, CallbackInfo ci) {\n"
+                  "  if (ModuleManager.chams.isEnabled() && ModuleManager.chams.crystals.getValue()) {\n"
+                  "   ci.cancel(); model.setAngles(state); ModuleManager.chams.renderCrystal(state, matrices, state.light, model);\n"
+                  "  }\n"
+                  " }\n"
+                  "}\n"
+              )
+              p.write_text(t, encoding="utf-8")
+
+          p = Path("src/main/java/thunder/hack/features/modules/render/Chams.java")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              if "EndCrystalEntityRenderState" not in t:
+                  t = t.replace("import net.minecraft.entity.decoration.EndCrystalEntity;", "import net.minecraft.entity.decoration.EndCrystalEntity;\nimport net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;\nimport net.minecraft.client.render.entity.model.EndCrystalEntityModel;")
+              marker = "    public void renderPlayer("
+              method = (
+                  "    public void renderCrystal(EndCrystalEntityRenderState state, MatrixStack matrices, int light, EndCrystalEntityModel model) {\n"
+                  "        GlStateManager._enableBlend(); GlStateManager._disableCull(); GlStateManager._disableDepthTest();\n"
+                  "        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);\n"
+                  "        float h = staticCrystal.getValue() ? -1.4f : EndCrystalEntityRenderer.getYOffset(state.age);\n"
+                  "        float rotation = state.age * 3.0f;\n"
+                  "        matrices.push(); matrices.scale(2.0f, 2.0f, 2.0f); matrices.translate(0.0f, -0.5f, 0.0f);\n"
+                  "        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(rotation)); matrices.translate(0.0f, 1.5f + h / 2.0f, 0.0f);\n"
+                  "        matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.outerGlass.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.scale(0.875f, 0.875f, 0.875f); matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.innerGlass.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.scale(0.875f, 0.875f, 0.875f); matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.cube.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        if (state.baseVisible) model.base.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.pop(); Render2DEngine.endBuilding(buffer);\n"
+                  "        GlStateManager._disableBlend(); GlStateManager._enableDepthTest(); GlStateManager._enableCull();\n"
+                  "    }\n\n"
+              )
+              if marker in t and "renderCrystal(EndCrystalEntityRenderState" not in t:
+                  t = t.replace(marker, method + marker)
+              p.write_text(t, encoding="utf-8")
+
           p = root / "MixinLightmapTextureManager.java"
           if p.exists():
               t = remove_method(p.read_text(encoding="utf-8"), '@Inject(method = "getDarknessFactor')
@@ -1954,6 +2013,65 @@ jobs:
               t = t.replace('''        if (hands.getValue())
             Managers.SHADER.renderShader(() -> ((IGameRenderer) mc.gameRenderer).irenderHand(mc.gameRenderer.getCamera(), Render3DEngine.getTickDelta(), matrices.peek().getPositionMatrix()), handsMode.getValue());''', '')
               shaders.write_text(t, encoding="utf-8")
+
+          p = root / "MixinEndCrystalEntityRenderer.java"
+          if p.exists():
+              t = (
+                  "package thunder.hack.injection;\n\n"
+                  "import net.minecraft.client.render.command.OrderedRenderCommandQueue;\n"
+                  "import net.minecraft.client.render.entity.EndCrystalEntityRenderer;\n"
+                  "import net.minecraft.client.render.entity.model.EndCrystalEntityModel;\n"
+                  "import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;\n"
+                  "import net.minecraft.client.render.state.CameraRenderState;\n"
+                  "import net.minecraft.client.util.math.MatrixStack;\n"
+                  "import org.spongepowered.asm.mixin.Final;\n"
+                  "import org.spongepowered.asm.mixin.Mixin;\n"
+                  "import org.spongepowered.asm.mixin.Shadow;\n"
+                  "import org.spongepowered.asm.mixin.injection.At;\n"
+                  "import org.spongepowered.asm.mixin.injection.Inject;\n"
+                  "import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;\n"
+                  "import thunder.hack.core.manager.client.ModuleManager;\n\n"
+                  "@Mixin(EndCrystalEntityRenderer.class)\n"
+                  "public class MixinEndCrystalEntityRenderer {\n"
+                  " @Shadow @Final private EndCrystalEntityModel model;\n"
+                  " @Inject(method = \"render\", at = @At(\"HEAD\"), cancellable = true)\n"
+                  " private void render(EndCrystalEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera, CallbackInfo ci) {\n"
+                  "  if (ModuleManager.chams.isEnabled() && ModuleManager.chams.crystals.getValue()) {\n"
+                  "   ci.cancel(); model.setAngles(state); ModuleManager.chams.renderCrystal(state, matrices, state.light, model);\n"
+                  "  }\n"
+                  " }\n"
+                  "}\n"
+              )
+              p.write_text(t, encoding="utf-8")
+
+          p = Path("src/main/java/thunder/hack/features/modules/render/Chams.java")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              if "EndCrystalEntityRenderState" not in t:
+                  t = t.replace("import net.minecraft.entity.decoration.EndCrystalEntity;", "import net.minecraft.entity.decoration.EndCrystalEntity;\nimport net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;\nimport net.minecraft.client.render.entity.model.EndCrystalEntityModel;")
+              marker = "    public void renderPlayer("
+              method = (
+                  "    public void renderCrystal(EndCrystalEntityRenderState state, MatrixStack matrices, int light, EndCrystalEntityModel model) {\n"
+                  "        GlStateManager._enableBlend(); GlStateManager._disableCull(); GlStateManager._disableDepthTest();\n"
+                  "        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);\n"
+                  "        float h = staticCrystal.getValue() ? -1.4f : EndCrystalEntityRenderer.getYOffset(state.age);\n"
+                  "        float rotation = state.age * 3.0f;\n"
+                  "        matrices.push(); matrices.scale(2.0f, 2.0f, 2.0f); matrices.translate(0.0f, -0.5f, 0.0f);\n"
+                  "        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(rotation)); matrices.translate(0.0f, 1.5f + h / 2.0f, 0.0f);\n"
+                  "        matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.outerGlass.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.scale(0.875f, 0.875f, 0.875f); matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.innerGlass.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.scale(0.875f, 0.875f, 0.875f); matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.cube.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        if (state.baseVisible) model.base.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.pop(); Render2DEngine.endBuilding(buffer);\n"
+                  "        GlStateManager._disableBlend(); GlStateManager._enableDepthTest(); GlStateManager._enableCull();\n"
+                  "    }\n\n"
+              )
+              if marker in t and "renderCrystal(EndCrystalEntityRenderState" not in t:
+                  t = t.replace(marker, method + marker)
+              p.write_text(t, encoding="utf-8")
 
           p = root / "MixinLightmapTextureManager.java"
           if p.exists():
@@ -2114,6 +2232,65 @@ jobs:
             Managers.SHADER.renderShader(() -> ((IGameRenderer) mc.gameRenderer).irenderHand(mc.gameRenderer.getCamera(), Render3DEngine.getTickDelta(), matrices.peek().getPositionMatrix()), handsMode.getValue());''', '')
               shaders.write_text(t, encoding="utf-8")
 
+          p = root / "MixinEndCrystalEntityRenderer.java"
+          if p.exists():
+              t = (
+                  "package thunder.hack.injection;\n\n"
+                  "import net.minecraft.client.render.command.OrderedRenderCommandQueue;\n"
+                  "import net.minecraft.client.render.entity.EndCrystalEntityRenderer;\n"
+                  "import net.minecraft.client.render.entity.model.EndCrystalEntityModel;\n"
+                  "import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;\n"
+                  "import net.minecraft.client.render.state.CameraRenderState;\n"
+                  "import net.minecraft.client.util.math.MatrixStack;\n"
+                  "import org.spongepowered.asm.mixin.Final;\n"
+                  "import org.spongepowered.asm.mixin.Mixin;\n"
+                  "import org.spongepowered.asm.mixin.Shadow;\n"
+                  "import org.spongepowered.asm.mixin.injection.At;\n"
+                  "import org.spongepowered.asm.mixin.injection.Inject;\n"
+                  "import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;\n"
+                  "import thunder.hack.core.manager.client.ModuleManager;\n\n"
+                  "@Mixin(EndCrystalEntityRenderer.class)\n"
+                  "public class MixinEndCrystalEntityRenderer {\n"
+                  " @Shadow @Final private EndCrystalEntityModel model;\n"
+                  " @Inject(method = \"render\", at = @At(\"HEAD\"), cancellable = true)\n"
+                  " private void render(EndCrystalEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera, CallbackInfo ci) {\n"
+                  "  if (ModuleManager.chams.isEnabled() && ModuleManager.chams.crystals.getValue()) {\n"
+                  "   ci.cancel(); model.setAngles(state); ModuleManager.chams.renderCrystal(state, matrices, state.light, model);\n"
+                  "  }\n"
+                  " }\n"
+                  "}\n"
+              )
+              p.write_text(t, encoding="utf-8")
+
+          p = Path("src/main/java/thunder/hack/features/modules/render/Chams.java")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              if "EndCrystalEntityRenderState" not in t:
+                  t = t.replace("import net.minecraft.entity.decoration.EndCrystalEntity;", "import net.minecraft.entity.decoration.EndCrystalEntity;\nimport net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;\nimport net.minecraft.client.render.entity.model.EndCrystalEntityModel;")
+              marker = "    public void renderPlayer("
+              method = (
+                  "    public void renderCrystal(EndCrystalEntityRenderState state, MatrixStack matrices, int light, EndCrystalEntityModel model) {\n"
+                  "        GlStateManager._enableBlend(); GlStateManager._disableCull(); GlStateManager._disableDepthTest();\n"
+                  "        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);\n"
+                  "        float h = staticCrystal.getValue() ? -1.4f : EndCrystalEntityRenderer.getYOffset(state.age);\n"
+                  "        float rotation = state.age * 3.0f;\n"
+                  "        matrices.push(); matrices.scale(2.0f, 2.0f, 2.0f); matrices.translate(0.0f, -0.5f, 0.0f);\n"
+                  "        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(rotation)); matrices.translate(0.0f, 1.5f + h / 2.0f, 0.0f);\n"
+                  "        matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.outerGlass.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.scale(0.875f, 0.875f, 0.875f); matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.innerGlass.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.scale(0.875f, 0.875f, 0.875f); matrices.multiply(new Quaternionf().setAngleAxis(1.0471976f, SINE_45_DEGREES, 0.0f, SINE_45_DEGREES));\n"
+                  "        model.cube.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        if (state.baseVisible) model.base.render(matrices, buffer, light, OverlayTexture.DEFAULT_UV);\n"
+                  "        matrices.pop(); Render2DEngine.endBuilding(buffer);\n"
+                  "        GlStateManager._disableBlend(); GlStateManager._enableDepthTest(); GlStateManager._enableCull();\n"
+                  "    }\n\n"
+              )
+              if marker in t and "renderCrystal(EndCrystalEntityRenderState" not in t:
+                  t = t.replace(marker, method + marker)
+              p.write_text(t, encoding="utf-8")
+
           p = root / "MixinLightmapTextureManager.java"
           if p.exists():
               t = remove_method(p.read_text(encoding="utf-8"), '@Inject(method = "getDarknessFactor')
@@ -2149,7 +2326,7 @@ jobs:
           if mixin_file.exists():
               config = json.loads(mixin_file.read_text(encoding="utf-8"))
               disabled_client = {
-                  "MixinEndCrystalEntityRenderer",
+                  
                   "MixinSignBlockEntityRenderer",
                   "accesors.ShaderProgramAccessor", "accesors.IDrawContextAccessor", "accesors.IGameRenderer", "MixinDrawContext"
               }
