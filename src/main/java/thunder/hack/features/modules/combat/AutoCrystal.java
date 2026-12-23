@@ -344,9 +344,6 @@ public class AutoCrystal extends Module {
     public void onPacketReceive(PacketEvent.Receive e) {
         if (mc.player == null || mc.world == null) return;
 
-        if (e.getPacket() instanceof ExperienceOrbSpawnS2CPacket spawn)
-            processSpawnPacket(spawn.getEntityId());
-
         if (e.getPacket() instanceof EntitySpawnS2CPacket spawn)
             processSpawnPacket(spawn.getEntityId());
 
