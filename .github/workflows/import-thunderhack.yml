@@ -1,4 +1,4 @@
-name: Import ThunderHack Recode and build 1.21.11 # API migration pass 15 - fix position-look accessor mixin type
+name: Import ThunderHack Recode and build 1.21.11 # API migration pass 16 - complete position-look accessor
 
 on:
   push:
@@ -2278,6 +2278,33 @@ jobs:
               @Mutable
               @Accessor("pitch")
               public abstract void setPitch(float pitch);
+          }
+          EOF
+
+      - name: Complete PlayerPositionLook accessor
+        run: |
+          cat > src/main/java/thunder/hack/injection/accesors/IPlayerPositionLookS2CPacket.java <<'EOF'
+          package thunder.hack.injection.accesors;
+
+          import net.minecraft.entity.EntityPosition;
+          import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.Mutable;
+          import org.spongepowered.asm.mixin.gen.Accessor;
+
+          @Mixin(PlayerPositionLookS2CPacket.class)
+          public abstract class IPlayerPositionLookS2CPacket {
+              @Mutable
+              @Accessor("yaw")
+              public abstract void setYaw(float yaw);
+
+              @Mutable
+              @Accessor("pitch")
+              public abstract void setPitch(float pitch);
+
+              @Mutable
+              @Accessor("change")
+              public abstract void setChange(EntityPosition change);
           }
           EOF
 
