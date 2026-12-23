@@ -2322,15 +2322,15 @@ jobs:
           public abstract class ISPacketEntityVelocity {
               @Mutable
               @Accessor("velocityX")
-              public abstract void setVelocityX(int velocityX);
+              public abstract void setMotionX(int velocityX);
 
               @Mutable
               @Accessor("velocityY")
-              public abstract void setVelocityY(int velocityY);
+              public abstract void setMotionY(int velocityY);
 
               @Mutable
               @Accessor("velocityZ")
-              public abstract void setVelocityZ(int velocityZ);
+              public abstract void setMotionZ(int velocityZ);
           }
           EOF
       - name: Set up Java 21
