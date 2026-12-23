@@ -817,6 +817,53 @@ jobs:
                                 'for (EquipmentSlot equipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {\n            ItemStack itemStack = mc.player.getEquippedStack(equipmentSlot);')
                   if 'import net.minecraft.entity.EquipmentSlot;' not in s:
                       s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
+              if p.name == 'BoatFly.java':
+                  s = s.replace('new VehicleMoveC2SPacket(boat)', 'VehicleMoveC2SPacket.fromVehicle(boat)')
+                  s = s.replace('new VehicleMoveC2SPacket(entity)', 'VehicleMoveC2SPacket.fromVehicle(entity)')
+                  s = s.replace('new VehicleMoveC2SPacket(entityBoat)', 'VehicleMoveC2SPacket.fromVehicle(entityBoat)')
+                  s = s.replace('new BoatEntity(mc.world, vec3d.x, vec3d.y, vec3d.z)',
+                                'new BoatEntity(EntityType.BOAT, mc.world, () -> Items.OAK_BOAT)')
+                  s = s.replace('entityBoat.setPosition(vec3d.x, vec3d.y, vec3d.z);', 'entityBoat.setPosition(vec3d);')
+                  if 'import net.minecraft.entity.EntityType;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EntityType;\nimport net.minecraft.', 1)
+                  if 'import net.minecraft.item.Items;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.item.Items;\nimport net.minecraft.', 1)
+              if p.name == 'NoSlow.java':
+                  start = s.find('    @EventHandler\n    public void onKeyboardInput(EventKeyboardInput e)')
+                  end = s.find('    public boolean canNoSlow()', start)
+                  if start >= 0 and end > start:
+                      block = '''    @EventHandler
+          public void onKeyboardInput(EventKeyboardInput e) {
+              if (mode.getValue() == Mode.Matrix3 && mc.player.isUsingItem() && !mc.player.isFallFlying()) {
+                  net.minecraft.util.math.Vec3d velocity = mc.player.getVelocity();
+                  double factor = mc.player.isOnGround() ? 2.0 : 2.8;
+                  if (mc.player.input.forward() || mc.player.input.backward()) {
+                      if (mc.player.input.left() || mc.player.input.right()) factor *= 0.72;
+                  }
+                  mc.player.setVelocity(velocity.x * factor, velocity.y, velocity.z * factor);
+              }
+          }
+
+          '''
+                      s = s[:start] + block + s[end:]
+              if p.name == 'AutoBed.java':
+                  s = s.replace('for (RecipeEntry<?> recipe : results.getRecipes(true)) {',
+                                'for (net.minecraft.recipe.RecipeDisplayEntry recipe : results.getAllRecipes()) {')
+                  s = s.replace('recipe.value().getResult(results.getRegistryManager()).getItem() instanceof BedItem',
+                                'recipe.display().result().getFirst(net.minecraft.util.context.ContextParameterMap.EMPTY).getItem() instanceof BedItem')
+                  s = s.replace('mc.interactionManager.clickRecipe(mc.player.currentScreenHandler.syncId, recipe, false);',
+                                'mc.interactionManager.clickRecipe(mc.player.currentScreenHandler.syncId, recipe.id(), false);')
+              if p.name == 'NameTags.java':
+                  s = s.replace('.getEntry(enchantment).get()', '.getOrThrow(enchantment)')
+              if p.name == 'PopChams.java':
+                  s = re.sub(r'modelBase\.setAngles\(\(PlayerEntity\) entity,.*?\);',
+                             'modelBase.setAngles((net.minecraft.client.render.entity.state.PlayerEntityRenderState) mc.getEntityRenderDispatcher().getAndUpdateRenderState((PlayerEntity) entity, Render3DEngine.getTickDelta()));',
+                             s)
+                  s = s.replace('PlayerEntityModel<PlayerEntity>', 'PlayerEntityModel')
+                  s = s.replace('new PlayerEntityModel<>(', 'new PlayerEntityModel(')
+              if p.name == 'BlockESP.java':
+                  s = s.replace('mc.cameraEntity.getEyePos()', 'mc.getCameraEntity().getEyePos()')
+              if p.name == 'PlaceModule.java':
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
