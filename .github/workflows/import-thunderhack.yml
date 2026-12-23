@@ -183,13 +183,14 @@ jobs:
               s = s.replace('.profile().getId()', '.profile().id()')
               s = s.replace('.profile().getName()', '.profile().name()')
 
+              s = re.sub(r'mc\\.player\\.getInventory\\(\\)\\.selectedSlot\\s*=\\s*([^;]+);', r'mc.player.getInventory().setSelectedSlot(\\1);', s)
               s = s.replace('mc.player.getInventory().selectedSlot', 'mc.player.getInventory().getSelectedSlot()')
               s = re.sub(r'mc\.player\.getInventory\(\)\.getSelectedSlot\(\)\s*=\s*([^;]+);',
                          r'mc.player.getInventory().setSelectedSlot(\1);', s)
               s = s.replace('mc.interactionManager.pickFromInventory(slot)',
                             'mc.player.getInventory().swapSlotWithHotbar(slot)')
-              s = s.replace('new PickFromInventoryC2SPacket(slot)',
-                            'new UpdateSelectedSlotC2SPacket(mc.player.getInventory().getSelectedSlot())')
+              s = s.replace('sendPacket(new PickFromInventoryC2SPacket(slot));',
+                            'mc.player.getInventory().swapSlotWithHotbar(slot);')
 
               lines = []
               for line in s.splitlines():
