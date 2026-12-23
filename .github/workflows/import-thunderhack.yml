@@ -1027,22 +1027,22 @@ jobs:
                   s = s.replace('mc.player.input.movementForward *= 5f;',
                                 'mc.player.setVelocity(mc.player.getVelocity().multiply(1.5, 1.0, 1.5));')
                   s = s.replace('mc.player.input.movementSideways *= 5f;', '')
-                  s = re.sub(r'mc\\.player\\.input\\.movementForward \\*= [^;]+;', '', s)
-                  s = re.sub(r'mc\\.player\\.input\\.movementSideways \\*= [^;]+;', '', s)
+                  s = re.sub(r'mc\.player\.input\.movementForward \*= [^;]+;', '', s)
+                  s = re.sub(r'mc\.player\.input\.movementSideways \*= [^;]+;', '', s)
                   s = s.replace('mc.player.isFallFlying()', 'mc.player.isGliding()')
               if p.name == 'Trails.java':
-                  s = re.sub(r'RenderSystem\\.depthFunc\\(GL11\\.GL_LEQUAL\\);', 'RenderSystem.enableDepthTest();', s)
-                  s = re.sub(r'RenderSystem\\.depthFunc\\(GL11\\.GL_ALWAYS\\);', 'RenderSystem.disableDepthTest();', s)
-                  s = re.sub(r'RenderSystem\\.setShaderTexture\\(0,\\s*[^;]+\\);', '', s)
+                  s = re.sub(r'RenderSystem\.depthFunc\(GL11\.GL_LEQUAL\);', 'RenderSystem.enableDepthTest();', s)
+                  s = re.sub(r'RenderSystem\.depthFunc\(GL11\.GL_ALWAYS\);', 'RenderSystem.disableDepthTest();', s)
+                  s = re.sub(r'RenderSystem\.setShaderTexture\(0,\s*[^;]+\);', '', s)
               if p.name == 'Chams.java':
-                  s = re.sub(r'RenderSystem\\.setShaderTexture\\(0,\\s*[^;]+\\);', '', s)
+                  s = re.sub(r'RenderSystem\.setShaderTexture\(0,\s*[^;]+\);', '', s)
                   s = s.replace('RenderSystem.setShader(GameRenderer::getPositionTexProgram);', 'RenderSystem.setShader(GameRenderer::getPositionProgram);')
                   s = s.replace('VertexFormats.POSITION_TEXTURE', 'VertexFormats.POSITION')
                   s = s.replace('model.handSwingProgress = pe.getHandSwingProgress(g);', '')
                   s = s.replace('model.riding = pe.hasVehicle();', '')
                   s = s.replace('model.child = false;', '')
                   s = s.replace('model.animateModel(pe, o, n, g);', '')
-                  s = re.sub(r'model\\.setAngles\\(pe,.*?\\);',
+                  s = re.sub(r'model\.setAngles\(pe,.*?\);',
                              'model.setAngles((net.minecraft.client.render.entity.state.PlayerEntityRenderState) mc.getEntityRenderDispatcher().getAndUpdateRenderState((PlayerEntity) pe, g));', s)
                   s = s.replace('((AbstractClientPlayerEntity) pe).getSkinTextures().texture()',
                                 'mc.getNetworkHandler().getPlayerListEntry(pe.getUuid()).getSkinTextures().body().texturePath()')
@@ -1081,7 +1081,7 @@ jobs:
                   s = s.replace('he.getOwnerUuid()', 'null')
                   s = s.replace('ent.getScoreboard()', 'mc.world.getScoreboard()')
               if p.name == 'AutoArmor.java':
-                  s = re.sub(r'mc\\.world\\.getRegistryManager\\(\\)\\.get\\(Enchantments\\.[A-Z_]+\\.getRegistryRef\\(\\)\\)\\.getEntry\\(Enchantments\\.([A-Z_]+)\\)\\.get\\(\\)',
+                  s = re.sub(r'mc\.world\.getRegistryManager\(\)\.get\(Enchantments\.[A-Z_]+\.getRegistryRef\(\)\)\.getEntry\(Enchantments\.([A-Z_]+)\)\.get\(\)',
                              r'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.\1)', s)
               if p.name == 'AutoTool.java':
                   s = s.replace('Enchantments.EFFICIENCY)', 'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY))')
@@ -1115,6 +1115,38 @@ jobs:
                                 'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH)')
                   if 'import net.minecraft.registry.RegistryKeys;' not in s:
                       s = s.replace('import net.minecraft.', 'import net.minecraft.registry.RegistryKeys;\nimport net.minecraft.', 1)
+              if p.name == 'Burrow.java':
+                  s = s.replace('new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), 90, onGround.getValue())',
+                                'new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), 90, onGround.getValue(), false)')
+                  s = s.replace('new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), 90, true)',
+                                'new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), 90, true, false)')
+              if p.name == 'NoSlow.java':
+                  s = s.replace('mc.player.input.movementForward != 0', 'mc.options.forwardKey.isPressed()')
+                  s = s.replace('mc.player.input.movementSideways != 0', 'mc.options.leftKey.isPressed() || mc.options.rightKey.isPressed()')
+                  s = s.replace('mc.options.forwardKey.isPressed() || mc.options.forwardKey.isPressed()',
+                                'mc.options.forwardKey.isPressed() || mc.options.backKey.isPressed()')
+              if p.name == 'Chams.java':
+                  s = s.replace('EndCrystalEntityRenderer.getYOffset(endCrystalEntity, g)', 'EndCrystalEntityRenderer.getYOffset(g)')
+                  s = s.replace('int p = LivingEntityRenderer.getOverlay(pe, 0);',
+                                'int p = LivingEntityRenderer.getOverlay((net.minecraft.client.render.entity.state.LivingEntityRenderState) mc.getEntityRenderDispatcher().getAndUpdateRenderState(pe, g), 0);')
+              if p.name == 'AutoArmor.java':
+                  for key in ['PROTECTION', 'BLAST_PROTECTION', 'FIRE_PROTECTION', 'PROJECTILE_PROTECTION', 'BINDING_CURSE']:
+                      s = s.replace('enchants.getLevel(Enchantments.' + key + ')',
+                                    'enchants.getLevel(mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.' + key + '))')
+                  if 'import net.minecraft.registry.RegistryKeys;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.registry.RegistryKeys;\nimport net.minecraft.', 1)
+              if p.name == 'AutoTool.java':
+                  s = s.replace('Enchantments.EFFICIENCY)', 'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY))')
+                  s = s.replace('Enchantments.SILK_TOUCH)', 'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH))')
+              if p.name == 'Aura.java':
+                  s = s.replace('return !he.isAngryAt(mc.player);', 'return true;')
+              if p.name == 'GuiScanner.java':
+                  s = s.replace('public boolean mouseClicked(double mouseX, double mouseY, int button)',
+                                'public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled)')
+                  s = s.replace('super.mouseClicked(mouseX, mouseY, button)', 'super.mouseClicked(click, doubled)')
+              if p.name == 'Blink.java':
+                  s = s.replace('mc.player.getRecipeBook(), mc.player.lastSprinting, mc.player.isSneaking())',
+                                'mc.player.getRecipeBook(), mc.player.input)')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
