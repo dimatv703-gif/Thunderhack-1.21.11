@@ -2535,6 +2535,7 @@ jobs:
               if not has_local_mc:
                   s = s.replace("import static thunder.hack.core.manager.IManager.mc;" + nl, "")
                   s = s.replace("import static thunder.hack.features.modules.Module.mc;" + nl, "")
+                  s = s.replace("import static thunder.hack.ThunderHack.mc;" + nl, "")
                   s = s.replace("IManager.mc", "MinecraftClient.getInstance()")
                   s = s.replace("Module.mc", "MinecraftClient.getInstance()")
                   s = re.sub(r"\b[A-Za-z_$][A-Za-z0-9_$]*\.mc\.", "MinecraftClient.getInstance().", s)
