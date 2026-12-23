@@ -4,6 +4,7 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.item.consume.UseAction;
 import net.minecraft.client.render.VertexConsumerProvider;
 
 import net.minecraft.client.util.math.MatrixStack;
@@ -233,7 +234,7 @@ public class Animations extends Module {
         float equip = arm == Arm.RIGHT
                 ? ((IHeldItemRenderer) mc.getEntityRenderDispatcher().getHeldItemRenderer()).getEquippedProgressMainHand()
                 : ((IHeldItemRenderer) mc.getEntityRenderDispatcher().getHeldItemRenderer()).getEquippedProgressOffHand();
-        if (entity.isUsingItem() && entity.getActiveItem().getUseAction().isFood())
+        if (entity.isUsingItem() && (entity.getActiveItem().getUseAction() == UseAction.EAT || entity.getActiveItem().getUseAction() == UseAction.DRINK))
             applyEatOrDrinkTransformationCustom(matrices, tickDelta, arm, entity.getActiveItem());
         else
             renderSwordAnimation(matrices, 0, swing, equip, arm);
