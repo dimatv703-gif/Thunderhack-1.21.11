@@ -412,6 +412,9 @@ jobs:
                          r'context.getMatrices().rotate(-\1)', s)
               s = re.sub(r'context\.getMatrices\(\)\.multiply\(RotationAxis\.POSITIVE_Z\.rotationDegrees\(([^()]*)\)\)',
                          r'context.getMatrices().rotate((float) Math.toRadians(\1))', s)
+              # Render2DEngine uses the Yarn Identifier type for its bound texture.
+              if p.name == 'Render2DEngine.java' and 'import net.minecraft.util.Identifier;' not in s:
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.util.Identifier;\nimport net.minecraft.', 1)
               # Camera position accessor changed.
               s = s.replace('camera.getPos()', 'camera.getCameraPos()')
               # Entity world accessor on LivingEntity render calls.
