@@ -57,6 +57,7 @@ public class Render2DEngine {
     public static void drawBlurredShadow(org.joml.Matrix3x2fStack m, float x, float y, float w, float h, int blur, Color c) { drawBlurredShadow(from2D(m), x, y, w, h, blur, c); }
     public static void drawGradientBlurredShadow(org.joml.Matrix3x2fStack m, float x, float y, float w, float h, int blur, Color c1, Color c2, Color c3, Color c4) { drawGradientBlurredShadow(from2D(m), x, y, w, h, blur, c1, c2, c3, c4); }
 
+    public static void draw2DGradientRect(org.joml.Matrix3x2fStack m, float x, float y, float w, float h, Color c1, Color c2, Color c3, Color c4) { draw2DGradientRect(from2D(m), x, y, w, h, c1, c2, c3, c4); }
     public static void queueText3D(String text, double x, double y, int color) {
         TEXT_QUEUE.add(new QueuedText(text, x, y, color));
     }
