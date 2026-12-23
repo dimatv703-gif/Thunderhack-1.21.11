@@ -2530,6 +2530,8 @@ jobs:
               s = s.replace("Module.mc", "MinecraftClient.getInstance()")
 
               if ("implements IManager" in s or
+                  "extends Module" in s or
+                  "extends HudElement" in s or
                   "import static thunder.hack.core.manager.IManager.mc;" in original or
                   "import static thunder.hack.features.modules.Module.mc;" in original or
                   p.name == "Module.java"):
