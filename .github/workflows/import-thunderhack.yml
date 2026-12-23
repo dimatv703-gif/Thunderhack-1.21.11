@@ -1289,6 +1289,8 @@ jobs:
                   s = s.replace('new EntityRendererFactory.Context(mc.getEntityRenderDispatcher(), mc.getItemRenderer(), mc.getBlockRenderManager(), mc.getEntityRenderDispatcher().getHeldItemRenderer(), mc.getResourceManager(), mc.getLoadedEntityModels(), mc.textRenderer).getPart(EntityModelLayers.PLAYER)',
                                 'mc.getLoadedEntityModels().getModelPart(EntityModelLayers.PLAYER)')
                   s = s.replace('RenderSystem.setShaderTexture(0, texture);', '')
+              if p.name == 'Trails.java':
+                  s = s.replace('case Stars, Bloom, Hearts -> ;', 'case Stars, Bloom, Hearts -> { }')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
