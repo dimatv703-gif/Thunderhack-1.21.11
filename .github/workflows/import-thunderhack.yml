@@ -2568,10 +2568,16 @@ jobs:
 
           p = root / "thunder/hack/utility/TickTimer.java"
           s = p.read_text(encoding="utf-8")
-          s = s.replace("time = mc.player == null ? 0 : mc.player.age;",
-                        "time = mc == null || mc.player == null ? 0 : mc.player.age;")
-          s = s.replace("return mc.player == null ? 0 : mc.player.age - time;",
-                        "return mc == null || mc.player == null ? 0 : mc.player.age - time;")
+          s = s.replace("time = MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age;",
+                        "time = MinecraftClient.getInstance() == null || MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age;")
+          s = s.replace("return MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age - time;",
+                        "return MinecraftClient.getInstance() == null || MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age - time;")
+          p.write_text(s, encoding="utf-8")
+
+          p = root / "thunder/hack/features/modules/Module.java"
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("return MinecraftClient.getInstance().player == null || MinecraftClient.getInstance().world == null ||",
+                        "return MinecraftClient.getInstance() == null || MinecraftClient.getInstance().player == null || MinecraftClient.getInstance().world == null ||")
           p.write_text(s, encoding="utf-8")
           PY
 
