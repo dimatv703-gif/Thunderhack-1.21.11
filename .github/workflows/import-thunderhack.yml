@@ -733,6 +733,32 @@ jobs:
               if p.name == 'AutoArmor.java':
                   if 'import net.minecraft.entity.EquipmentSlot;' not in s:
                       s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
+              # Correct sneak-key substitutions when the original sendPacket call was qualified.
+              s = s.replace('mc.player.networkHandler.mc.options.sneakKey', 'mc.options.sneakKey')
+              # Compatibility defaults for old modules using mutable packet accessors.
+              if p.name == 'ISPacketEntityVelocity.java':
+                  s = s.replace('    @Accessor("velocity") Vec3d getVelocity();\n    @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);',
+                                '    @Accessor("velocity") Vec3d getVelocity();\n    @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);\n    default void setMotionX(int x) { Vec3d v = getVelocity(); setVelocity(new Vec3d(x, v.y, v.z)); }\n    default void setMotionY(int y) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, y, v.z)); }\n    default void setMotionZ(int z) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, v.y, z)); }')
+              if p.name == 'IPlayerPositionLookS2CPacket.java':
+                  s = s.replace('@Accessor("change") EntityPosition getChange();\n    @Mutable @Accessor("change") void setChange(EntityPosition change);',
+                                '@Accessor("change") EntityPosition getChange();\n    @Mutable @Accessor("change") void setChange(EntityPosition change);\n    default void setYaw(float yaw) { setChange(getChange().withRotation(yaw, getChange().pitch())); }\n    default void setPitch(float pitch) { setChange(getChange().withRotation(getChange().yaw(), pitch)); }')
+              if p.name == 'AutoArmor.java':
+                  s = s.replace('is.getItem() instanceof ArmorItem || is.getItem() instanceof ElytraItem',
+                                'is.contains(DataComponentTypes.EQUIPPABLE) || is.isOf(Items.ELYTRA)')
+                  s = s.replace('is.getItem() instanceof ElytraItem', 'is.isOf(Items.ELYTRA)')
+                  s = s.replace('ElytraItem.isUsable(is)', '(is.getDamage() < is.getMaxDamage() - 1)')
+                  s = s.replace('mc.player.getInventory().getStack(38).getItem() instanceof ElytraItem',
+                                'mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)')
+                  s = re.sub(r'return \(is\.getItem\(\) instanceof ArmorItem armorItem \? .*? : 0\) \+ prot;', 'return prot;', s)
+                  s = s.replace('import net.minecraft.item.ElytraItem;\n', '')
+              if p.name == 'PotionHud.java':
+                  s = s.replace('mc.getStatusEffectSpriteManager()', 'new net.minecraft.client.texture.StatusEffectSpriteManager(mc.getTextureManager())')
+              if p.name == 'WayPoints.java':
+                  if 'import thunder.hack.utility.render.Render2DEngine;' not in s:
+                      s = s.replace('import thunder.hack.', 'import thunder.hack.utility.render.Render2DEngine;\nimport thunder.hack.', 1)
+              if p.name == 'PopChams.java':
+                  s = s.replace('new PlayerEntityModel<>(', 'new PlayerEntityModel(')
+              if p.name == 'PlaceModule.java':
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
