@@ -1,6 +1,6 @@
 package thunder.hack.utility.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.render.*;
 import net.minecraft.client.texture.NativeImage;
@@ -79,12 +79,6 @@ public class Render2DEngine {
     }
 
 
-    public static TextureColorProgram TEXTURE_COLOR_PROGRAM;
-    public static HudShader HUD_SHADER;
-    public static RectangleShader RECTANGLE_SHADER;
-    public static MainMenuProgram MAIN_MENU_PROGRAM;
-    public static ArcShader ARC_PROGRAM;
-    public static BlurProgram BLUR_PROGRAM;
     public static HashMap<Integer, BlurredShadow> shadowCache = new HashMap<>();
     public static HashMap<Integer, BlurredShadow> shadowCache1 = new HashMap<>();
     final static Stack<Rectangle> clipStack = new Stack<>();
@@ -411,17 +405,16 @@ public class Render2DEngine {
     }
 
     public static void renderRoundedQuad(MatrixStack matrices, Color c, double fromX, double fromY, double toX, double toY, double radius, double samples) {
-        setupRender();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        renderRoundedQuadInternal(matrices.peek().getPositionMatrix(), c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, c.getAlpha() / 255f, fromX, fromY, toX, toY, radius, samples);
-        endRender();
+        renderRoundedQuadInternal(matrices.peek().getPositionMatrix(), c.getRed()/255f, c.getGreen()/255f, c.getBlue()/255f, c.getAlpha()/255f, fromX, fromY, toX, toY, radius, samples);
     }
 
     public static void renderRoundedQuad2(MatrixStack matrices, Color c, Color c2, Color c3, Color c4, double fromX, double fromY, double toX, double toY, double radius) {
-        setupRender();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        renderRoundedQuadInternal2(matrices.peek().getPositionMatrix(), c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, c.getAlpha() / 255f, c2.getRed() / 255f, c2.getGreen() / 255f, c2.getBlue() / 255f, c2.getAlpha() / 255f, c3.getRed() / 255f, c3.getGreen() / 255f, c3.getBlue() / 255f, c3.getAlpha() / 255f, c4.getRed() / 255f, c4.getGreen() / 255f, c4.getBlue() / 255f, c4.getAlpha() / 255f, fromX, fromY, toX, toY, radius);
-        endRender();
+        renderRoundedQuadInternal2(matrices.peek().getPositionMatrix(),
+                c.getRed()/255f,c.getGreen()/255f,c.getBlue()/255f,c.getAlpha()/255f,
+                c2.getRed()/255f,c2.getGreen()/255f,c2.getBlue()/255f,c2.getAlpha()/255f,
+                c3.getRed()/255f,c3.getGreen()/255f,c3.getBlue()/255f,c3.getAlpha()/255f,
+                c4.getRed()/255f,c4.getGreen()/255f,c4.getBlue()/255f,c4.getAlpha()/255f,
+                fromX,fromY,toX,toY,radius);
     }
 
     public static void renderRoundedQuadInternal(Matrix4f matrix, float cr, float cg, float cb, float ca, double fromX, double fromY, double toX, double toY, double radius, double samples) {
@@ -683,62 +676,51 @@ public class Render2DEngine {
     }
 
     public static void drawArc(MatrixStack matrices, float x, float y, float width, float height, float radius, float thickness, float start, float end, Color c1, Color c2) {
-        BufferBuilder bb = preShaderDraw(matrices, x - width / 2f, y - height / 2f, x + width / 2f, y + height / 2f);
-        ARC_PROGRAM.setParameters(x, y, width, height, radius, thickness, start, end, c1, c2);
-        ARC_PROGRAM.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        int segments = Math.max(12, (int) Math.abs(end - start) / 5);
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_STRIP, VertexFormats.POSITION_COLOR);
+        for (int i = 0; i <= segments; i++) {
+            float a = (float) Math.toRadians(start + (end - start) * i / segments);
+            float ox = (float) Math.cos(a) * width / 2f;
+            float oy = (float) Math.sin(a) * height / 2f;
+            float ix = (float) Math.cos(a) * (width / 2f - thickness);
+            float iy = (float) Math.sin(a) * (height / 2f - thickness);
+            Color c = Render2DEngine.interpolateColorC(c1, c2, i / (float) segments);
+            buffer.vertex(matrix, x + ox, y + oy, 0).color(c.getRGB());
+            buffer.vertex(matrix, x + ix, y + iy, 0).color(c.getRGB());
+        }
+        BuiltBuffer built = buffer.endNullable();
+        if (built != null) ThunderRenderLayers.guiColor().draw(built);
     }
 
     public static void drawRect(MatrixStack matrices, float x, float y, float width, float height, float radius, float alpha) {
-        BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-        RECTANGLE_SHADER.setParameters(x, y, width, height, radius, alpha);
-        RECTANGLE_SHADER.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        Color c = HudEditor.getColor(0);
+        renderRoundedQuad(matrices, new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.max(0, Math.min(255, (int)(alpha * 255)))), x, y, x + width, y + height, radius, 6);
     }
 
     public static void drawRect(MatrixStack matrices, float x, float y, float width, float height, float radius, float alpha, Color c1, Color c2, Color c3, Color c4) {
-        BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-        RECTANGLE_SHADER.setParameters(x, y, width, height, radius, alpha, c1, c2, c3, c4);
-        RECTANGLE_SHADER.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        renderRoundedQuad2(matrices, injectAlpha(c1, (int)(alpha*255)), injectAlpha(c2, (int)(alpha*255)), injectAlpha(c3, (int)(alpha*255)), injectAlpha(c4, (int)(alpha*255)), x, y, x + width, y + height, radius);
     }
 
     public static void drawHudBase(MatrixStack matrices, float x, float y, float width, float height, float radius) {
-        if (HudEditor.hudStyle.is(HudEditor.HudStyle.Blurry)) {
-            drawRoundedBlur(matrices, x, y, width, height, radius, HudEditor.blurColor.getValue().getColorObject());
-        } else {
-            BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-            HUD_SHADER.setParameters(x, y, width, height, radius, HudEditor.alpha.getValue(), HudEditor.alpha.getValue());
-            HUD_SHADER.use();
-            BufferRenderer.drawWithGlobalProgram(bb.end());
-            endRender();
+        if (HudEditor.hudStyle.is(HudEditor.HudStyle.Blurry)) drawRoundedBlur(matrices, x, y, width, height, radius, HudEditor.blurColor.getValue().getColorObject());
+        else {
+            Color a = injectAlpha(HudEditor.getColor(0), (int)(HudEditor.alpha.getValue()*255));
+            Color b = injectAlpha(HudEditor.getColor(90), (int)(HudEditor.alpha.getValue()*255));
+            Color c = injectAlpha(HudEditor.getColor(180), (int)(HudEditor.alpha.getValue()*255));
+            Color d = injectAlpha(HudEditor.getColor(270), (int)(HudEditor.alpha.getValue()*255));
+            renderRoundedQuad2(matrices, a,b,c,d,x,y,x+width,y+height,radius);
         }
     }
 
     public static void drawHudBase2(MatrixStack matrices, float x, float y, float width, float height, float radius, float blurStrenth, float blurOpacity, float animationFactor) {
-        if (HudEditor.hudStyle.is(HudEditor.HudStyle.Blurry)) {
-            blurStrenth *= animationFactor;
-            blurOpacity = (float) Render2DEngine.interpolate(1f, blurOpacity, animationFactor);
-            Color c = Render2DEngine.interpolateColorC(Color.BLACK, HudEditor.blurColor.getValue().getColorObject(), animationFactor);
-            drawRoundedBlur(matrices, x, y, width, height, radius, c, blurStrenth, blurOpacity);
-        } else {
-            BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-            HUD_SHADER.setParameters(x, y, width, height, radius, HudEditor.alpha.getValue(), HudEditor.alpha.getValue());
-            HUD_SHADER.use();
-            BufferRenderer.drawWithGlobalProgram(bb.end());
-            endRender();
-        }
+        float opacity = Math.max(0, Math.min(1, animationFactor));
+        Color c = injectAlpha(HudEditor.blurColor.getValue().getColorObject(), (int)(blurOpacity*255*opacity));
+        drawRoundedBlur(matrices, x, y, width, height, radius, c, blurStrenth*opacity, blurOpacity*opacity);
     }
 
     public static void drawHudBase(MatrixStack matrices, float x, float y, float width, float height, float radius, boolean hud) {
-        BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-        HUD_SHADER.setParameters(x, y, width, height, radius, HudEditor.alpha.getValue(), HudEditor.alpha.getValue());
-        HUD_SHADER.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        drawHudBase(matrices, x, y, width, height, radius);
     }
 
     public static void drawRoundedBlur(MatrixStack matrices, float x, float y, float width, float height, float radius, Color c1) {
@@ -746,35 +728,28 @@ public class Render2DEngine {
     }
 
     public static void drawRoundedBlur(MatrixStack matrices, float x, float y, float width, float height, float radius, Color c1, float blurStrenth, float blurOpacity) {
-        BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-        BLUR_PROGRAM.setParameters(x, y, width, height, radius, c1, blurStrenth, blurOpacity);
-        BLUR_PROGRAM.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        int layers = Math.max(2, Math.min(10, (int)(blurStrenth * 1.5f)));
+        for (int i = layers; i >= 1; i--) {
+            float spread = i * Math.max(0.5f, blurStrenth * 0.35f);
+            int alpha = Math.max(0, Math.min(255, (int)(c1.getAlpha() * blurOpacity / (i + 1f))));
+            renderRoundedQuad(matrices, new Color(c1.getRed(), c1.getGreen(), c1.getBlue(), alpha),
+                    x-spread, y-spread, x+width+spread, y+height+spread, radius+spread, 6);
+        }
+        renderRoundedQuad(matrices, c1, x, y, x+width, y+height, radius, 6);
     }
 
     public static void drawHudBase(MatrixStack matrices, float x, float y, float width, float height, float radius, float alpha) {
-        BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-        HUD_SHADER.setParameters(x, y, width, height, radius, alpha, HudEditor.alpha.getValue());
-        HUD_SHADER.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        Color c = injectAlpha(HudEditor.getColor(0), (int)(alpha*255));
+        renderRoundedQuad(matrices, c, x, y, x+width, y+height, radius, 6);
     }
 
     public static void drawGuiBase(MatrixStack matrices, float x, float y, float width, float height, float radius, float opacity) {
-        BufferBuilder bb = preShaderDraw(matrices, x - 10, y - 10, width + 20, height + 20);
-        HUD_SHADER.setParameters(x, y, width, height, radius, 1f, opacity);
-        HUD_SHADER.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        Color c = injectAlpha(HudEditor.getColor(0), (int)(opacity*255));
+        renderRoundedQuad(matrices, c, x, y, x+width, y+height, radius, 6);
     }
 
     public static void drawMainMenuShader(MatrixStack matrices, float x, float y, float width, float height) {
-        BufferBuilder bb = preShaderDraw(matrices, x, y, width, height);
-        MAIN_MENU_PROGRAM.setParameters(x, y, width, height);
-        MAIN_MENU_PROGRAM.use();
-        BufferRenderer.drawWithGlobalProgram(bb.end());
-        endRender();
+        verticalGradient(matrices, x, y, x+width, y+height, HudEditor.getColor(0), HudEditor.getColor(180));
     }
 
     public static BufferBuilder preShaderDraw(MatrixStack matrices, float x, float y, float width, float height) {
@@ -868,12 +843,7 @@ public class Render2DEngine {
     }
 
     public static void initShaders() {
-        HUD_SHADER = new HudShader();
-        MAIN_MENU_PROGRAM = new MainMenuProgram();
-        TEXTURE_COLOR_PROGRAM = new TextureColorProgram();
-        ARC_PROGRAM = new ArcShader();
-        RECTANGLE_SHADER = new RectangleShader();
-        BLUR_PROGRAM = new BlurProgram();
+        // Custom shaders are replaced with equivalent 1.21.11 GUI render primitives.
     }
 
     public static @NotNull Color getColor(@NotNull Color start, @NotNull Color end, float progress, boolean smooth) {
