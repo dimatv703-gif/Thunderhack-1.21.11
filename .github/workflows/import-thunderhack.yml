@@ -2333,6 +2333,32 @@ jobs:
               public abstract void setMotionZ(int velocityZ);
           }
           EOF
+      - name: Fix entity velocity packet accessor mixin type
+        run: |
+          cat > src/main/java/thunder/hack/injection/accesors/ISPacketEntityVelocity.java <<'EOF'
+          package thunder.hack.injection.accesors;
+
+          import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.Mutable;
+          import org.spongepowered.asm.mixin.gen.Accessor;
+
+          @Mixin(EntityVelocityUpdateS2CPacket.class)
+          public abstract class ISPacketEntityVelocity {
+              @Mutable
+              @Accessor("velocityX")
+              public abstract void setMotionX(int velocityX);
+
+              @Mutable
+              @Accessor("velocityY")
+              public abstract void setMotionY(int velocityY);
+
+              @Mutable
+              @Accessor("velocityZ")
+              public abstract void setMotionZ(int velocityZ);
+          }
+          EOF
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
