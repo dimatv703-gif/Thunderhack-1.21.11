@@ -30,6 +30,54 @@ import java.util.Stack;
 import static thunder.hack.features.modules.Module.mc;
 
 public class Render2DEngine {
+    private record QueuedText(String text, double x, double y, int color) {}
+    private static final java.util.List<QueuedText> TEXT_QUEUE = new java.util.ArrayList<>();
+
+    public static MatrixStack from2D(org.joml.Matrix3x2fStack source) {
+        float sx = (float) Math.sqrt(source.m00() * source.m00() + source.m01() * source.m01());
+        float determinant = source.m00() * source.m11() - source.m01() * source.m10();
+        float sy = sx == 0.0f ? 1.0f : determinant / sx;
+        float angle = (float) Math.atan2(source.m01(), source.m00());
+        MatrixStack result = new MatrixStack();
+        result.translate(source.m20(), source.m21(), 0.0f);
+        result.multiply(RotationAxis.POSITIVE_Z.rotation(angle));
+        result.scale(sx, sy, 1.0f);
+        return result;
+    }
+
+    public static void queueText3D(String text, double x, double y, int color) {
+        TEXT_QUEUE.add(new QueuedText(text, x, y, color));
+    }
+
+    public static void flushTextQueue(net.minecraft.client.gui.DrawContext context) {
+        if (TEXT_QUEUE.isEmpty()) return;
+        MatrixStack matrices = from2D(context.getMatrices());
+        for (QueuedText item : TEXT_QUEUE)
+            FontRenderers.sf_medium.drawCenteredString(matrices, item.text(), item.x(), item.y(), item.color());
+        TEXT_QUEUE.clear();
+    }
+
+    public static void bindTexture(net.minecraft.util.Identifier texture) {
+        // The texture is attached to ThunderRenderLayers at draw submission time.
+    }
+
+    public static void endBuildingLines(BufferBuilder builder) {
+        BuiltBuffer built = builder.endNullable();
+        if (built != null) RenderLayers.linesTranslucent().draw(built);
+    }
+
+    public static void drawQuadStrip(net.minecraft.client.gui.DrawContext context,
+                                     float x0, float y0, float x1, float y1,
+                                     float x2, float y2, float x3, float y3, Color color) {
+        float minX = Math.min(Math.min(x0, x1), Math.min(x2, x3));
+        float minY = Math.min(Math.min(y0, y1), Math.min(y2, y3));
+        float maxX = Math.max(Math.max(x0, x1), Math.max(x2, x3));
+        float maxY = Math.max(Math.max(y0, y1), Math.max(y2, y3));
+        if (maxX > minX && maxY > minY)
+            context.fill((int) minX, (int) minY, (int) Math.ceil(maxX), (int) Math.ceil(maxY), color.getRGB());
+    }
+
+
     // Compatibility helpers used by the 1.21.11 render pipeline.
     public static void bindTexture(net.minecraft.util.Identifier texture) {
         // Texture is bound by the RenderLayer created for the corresponding draw call.
