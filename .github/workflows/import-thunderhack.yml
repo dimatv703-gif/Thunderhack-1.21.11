@@ -1791,6 +1791,11 @@ jobs:
               t = t.replace("(int) ((float) pac.getVelocity().y * vertical.getValue() / 100f)", "(pac.getVelocity().y * vertical.getValue() / 100f)")
               t = t.replace("(int) ((float) pac.getVelocity().z * horizontal.getValue() / 100f)", "(pac.getVelocity().z * horizontal.getValue() / 100f)")
               velocity.write_text(t, encoding="utf-8")
+          inventory = Path("src/main/java/thunder/hack/utility/player/InventoryUtility.java")
+          if inventory.exists():
+              t = inventory.read_text(encoding="utf-8")
+              t = t.replace("return -2;\n\n        int slot", "return -2;\n        }\n\n        int slot")
+              inventory.write_text(t, encoding="utf-8")
 
           mixin_file = Path("src/main/resources/thunderhack.mixins.json")
           if mixin_file.exists():
