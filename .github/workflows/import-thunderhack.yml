@@ -573,6 +573,42 @@ jobs:
                   s = s.replace('pos.getX()', 'pos.change().position().x').replace('pos.getY()', 'pos.change().position().y').replace('pos.getZ()', 'pos.change().position().z').replace('pos.getYaw()', 'pos.change().yaw()').replace('pos.getPitch()', 'pos.change().pitch()')
               if p.name == 'Velocity.java':
                   s = s.replace('pac.getId()', 'pac.getEntityId()')
+              # Convert legacy custom font calls to a 4x4 view of the 2D GUI matrix.
+              s = re.sub(r'(FontRenderers\.[A-Za-z0-9_\.]+\.draw[A-Za-z0-9_]+\()context\.getMatrices\(\),',
+                         r'\1Render2DEngine.from2D(context.getMatrices()),', s)
+              if p.name == 'LegacyHud.java':
+                  s = s.replace('mc.player.getInventory().main', 'mc.player.getInventory().getMainStacks()')
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, totem, x, y);',
+                                'context.drawStackOverlay(mc.textRenderer, totem, x, y);')
+                  s = s.replace('for (ItemStack is : mc.player.getInventory().armor) {',
+                                'for (EquipmentSlot equipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {\n            ItemStack is = mc.player.getEquippedStack(equipmentSlot);')
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, is, x, y);',
+                                'context.drawStackOverlay(mc.textRenderer, is, x, y);')
+                  if 'import net.minecraft.entity.EquipmentSlot;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
+              if p.name == 'Crosshair.java':
+                  s = s.replace('mc.player.prevHeadYaw', 'mc.player.lastHeadYaw')
+                  s = s.replace('Render2DEngine.drawArc(context.getMatrices(),', 'Render2DEngine.drawArc(Render2DEngine.from2D(context.getMatrices()),')
+                  s = s.replace('context.getMatrices().push();', 'context.getMatrices().pushMatrix();')
+                  s = s.replace('context.getMatrices().pop();', 'context.getMatrices().popMatrix();')
+                  s = s.replace('context.getMatrices().translate(xAnim, yAnim, 0);', 'context.getMatrices().translate(xAnim, yAnim);')
+                  s = s.replace('context.getMatrices().translate(-xAnim, -yAnim, 0);', 'context.getMatrices().translate(-xAnim, -yAnim);')
+                  s = s.replace('context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotation((System.currentTimeMillis() % 70000) / 70000f * 360f));',
+                                'context.getMatrices().rotate((float) Math.toRadians((System.currentTimeMillis() % 70000) / 70000f * 360f));')
+                  start = s.find('                context.getMatrices().pushMatrix();', s.find('case Dot'))
+                  end = s.find('                context.getMatrices().popMatrix();', start)
+                  if start >= 0 and end > start:
+                      end += len('                context.getMatrices().popMatrix();')
+                      dot = '''                Color color1 = colorMode.getValue() == ColorMode.Sync ? HudEditor.getColor(1) : color.getValue().getColorObject();
+                  context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.firefly,
+                          (int) (xAnim - 4), (int) (yAnim - 4), 0f, 0f, 8, 8, 8, 8, color1.getRGB());'''
+                      s = s[:start] + dot + s[end:]
+              if p.name == 'MemoryHud.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.memoryIcon);', '')
+                  s = s.replace('Render2DEngine.renderGradientTexture(context.getMatrices(), pX + 2, getPosY() + 1, 10, 10, 0, 0, 512, 512, 512, 512,',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.memoryIcon, (int) (pX + 2), (int) (getPosY() + 1), 0f, 0f, 10, 10, 512, 512);\n            /*')
+                  s = s.replace('HudEditor.getColor(1));', 'HudEditor.getColor(1)); */', 1) if '/*' in s else s
+              if p.name == 'PlaceModule.java':
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
