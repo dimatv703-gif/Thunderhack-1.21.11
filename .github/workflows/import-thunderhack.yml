@@ -316,6 +316,52 @@ jobs:
                   p.write_text(s, encoding='utf-8')
           PY
 
+      - name: Finalize 1.21.11 source migrations
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('src/main/java')
+          for p in root.rglob('*.java'):
+              s = p.read_text(encoding='utf-8')
+              # Convert every selected-slot write before replacing legacy reads.
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.selectedSlot\s*=\s*([^;]+);',
+                         r'\1.getInventory().setSelectedSlot(\2);', s)
+              s = s.replace('net.minecraft.client.util.math.net.minecraft.client.util.math.MatrixStack',
+                            'net.minecraft.client.util.math.MatrixStack')
+              s = s.replace('mc.player.networkHandler.sendCommand(', 'mc.player.networkHandler.sendChatCommand(')
+              s = s.replace('mc.getGameProfile().getName()', 'mc.getGameProfile().name()')
+              s = s.replace('.getGameProfile().getId()', '.getGameProfile().id()')
+              s = s.replace('.profile().getId()', '.profile().id()')
+              s = s.replace('.profile().getName()', '.profile().name()')
+              s = s.replace('getCamera().getPos()', 'getCamera().getCameraPos()')
+              s = s.replace('new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), mc.player.getPitch(), mc.player.isOnGround())',
+                            'new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), mc.player.getPitch(), mc.player.isOnGround(), false)')
+              s = s.replace('new PlayerMoveC2SPacket.PositionAndOnGround(new net.minecraft.util.math.Vec3d(mc.player.getX(), mc.player.getY() + yDelta, mc.player.getZ()), false)',
+                            'new PlayerMoveC2SPacket.PositionAndOnGround(new net.minecraft.util.math.Vec3d(mc.player.getX(), mc.player.getY() + yDelta, mc.player.getZ()), false, false)')
+              # Removed fixed-function GL calls are replaced by the supported state manager.
+              s = s.replace('RenderSystem.defaultBlendFunc();', 'GlStateManager._blendFuncSeparate(770, 771, 0, 1);')
+              s = s.replace('RenderSystem.enableBlend();', 'GlStateManager._enableBlend();')
+              s = s.replace('RenderSystem.disableBlend();', 'GlStateManager._disableBlend();')
+              s = s.replace('RenderSystem.enableDepthTest();', 'GlStateManager._enableDepthTest();')
+              s = s.replace('RenderSystem.disableDepthTest();', 'GlStateManager._disableDepthTest();')
+              s = s.replace('RenderSystem.enableCull();', 'GlStateManager._enableCull();')
+              s = s.replace('RenderSystem.disableCull();', 'GlStateManager._disableCull();')
+              s = re.sub(r'RenderSystem\.blendFunc\([^;]+\);', 'GlStateManager._blendFuncSeparate(770, 771, 0, 1);', s)
+              s = re.sub(r'RenderSystem\.setShaderColor\([^;]+\);', '', s)
+              s = re.sub(r'RenderSystem\.setShader\([^;]+\);', '', s)
+              s = re.sub(r'RenderSystem\.lineWidth\([^;]+\);', '', s)
+              if 'GlStateManager.' in s and 'import com.mojang.blaze3d.opengl.GlStateManager;' not in s:
+                  s = s.replace('package ', 'package ', 1)
+                  first = s.find('\n')
+                  s = s[:first+1] + '\nimport com.mojang.blaze3d.opengl.GlStateManager;\n' + s[first+1:]
+              if 'VertexFormat.DrawMode' in s and 'import com.mojang.blaze3d.vertex.VertexFormat;' not in s:
+                  first = s.find('\n')
+                  s = s[:first+1] + '\nimport com.mojang.blaze3d.vertex.VertexFormat;\n' + s[first+1:]
+              if s != p.read_text(encoding='utf-8'):
+                  p.write_text(s, encoding='utf-8')
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
