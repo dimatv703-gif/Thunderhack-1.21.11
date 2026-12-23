@@ -609,6 +609,36 @@ jobs:
                   if start >= 0 and end > start:
                       end += len('            Render2DEngine.endRender();')
                       s = s[:start] + '            context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.memoryIcon, (int) (pX + 2), (int) (getPosY() + 1), 0f, 0f, 10, 10, 512, 512, HudEditor.getColor(270).getRGB());' + s[end:]
+              # Adapt legacy HUD helper calls to the 1.21.11 2D matrix stack.
+              s = re.sub(r'(FontRenderers\.[A-Za-z0-9_]+\.draw[A-Za-z0-9_]+\()context\.getMatrices\(\),',
+                         r'\1Render2DEngine.from2D(context.getMatrices()),', s)
+              s = re.sub(r'(Render2DEngine\.[A-Za-z0-9_]+\()context\.getMatrices\(\),',
+                         r'\1Render2DEngine.from2D(context.getMatrices()),', s)
+              if p.name == 'Companion.java':
+                  s = s.replace('context.getMatrices().push();', 'context.getMatrices().pushMatrix();')
+                  s = s.replace('context.getMatrices().pop();', 'context.getMatrices().popMatrix();')
+                  s = re.sub(r'context\.getMatrices\(\)\.translate\(([^,()]+),\s*([^,()]+),\s*0\)', r'context.getMatrices().translate(\1, \2)', s)
+                  s = re.sub(r'context\.getMatrices\(\)\.scale\(([^,()]+),\s*([^,()]+),\s*1\)', r'context.getMatrices().scale(\1, \2)', s)
+                  for tex, w, h, tw, th in [('boykisser','130','128','130','6784'),('paimon','200','200','200','10600'),('baltika','421','800','421','800'),('kowk','287','252','287','252')]:
+                      old = 'context.drawTexture(TextureStorage.' + tex + ','
+                      new = 'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.' + tex + ','
+                      s = s.replace(old,new)
+                  s = s.replace('TextureStorage.boykisser, (int) getPosX(), (int) getPosY(), 0, currentFrame * 128, 130, 128, 130, 6784)',
+                                'TextureStorage.boykisser, (int) getPosX(), (int) getPosY(), 0f, currentFrame * 128f, 130, 128, 130, 128, 130, 6784)')
+                  s = s.replace('TextureStorage.paimon, (int) getPosX(), (int) getPosY(), 0, currentFrame * 200, 200, 200, 200, 10600)',
+                                'TextureStorage.paimon, (int) getPosX(), (int) getPosY(), 0f, currentFrame * 200f, 200, 200, 200, 200, 200, 10600)')
+                  s = s.replace('TextureStorage.baltika, (int) getPosX(), (int) getPosY(), 0, 0, 421, 800, 421, 800)',
+                                'TextureStorage.baltika, (int) getPosX(), (int) getPosY(), 0f, 0f, 421, 800, 421, 800, 421, 800)')
+                  s = s.replace('TextureStorage.kowk, (int) getPosX(), (int) getPosY(), 0, 0, 287, 252, 287, 252)',
+                                'TextureStorage.kowk, (int) getPosX(), (int) getPosY(), 0f, 0f, 287, 252, 287, 252, 287, 252)')
+              if p.name == 'LegacyHud.java':
+                  s = s.replace('context.drawStackOverlay(mc.textRenderer, totem, x, y);',
+                                'context.drawItem(totem, x, y);\n            context.drawStackOverlay(mc.textRenderer, totem, x, y);')
+                  s = s.replace('context.drawStackOverlay(mc.textRenderer, is, x, y);',
+                                'context.drawItem(is, x, y);\n            context.drawStackOverlay(mc.textRenderer, is, x, y);')
+              if p.name == 'Crosshair.java':
+                  s = s.replace('Render2DEngine.drawArc(context.getMatrices(),', 'Render2DEngine.drawArc(Render2DEngine.from2D(context.getMatrices()),')
+              if p.name == 'PlaceModule.java':
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
