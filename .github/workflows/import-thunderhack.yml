@@ -638,6 +638,47 @@ jobs:
                                 'context.drawItem(is, x, y);\n            context.drawStackOverlay(mc.textRenderer, is, x, y);')
               if p.name == 'Crosshair.java':
                   s = s.replace('Render2DEngine.drawArc(context.getMatrices(),', 'Render2DEngine.drawArc(Render2DEngine.from2D(context.getMatrices()),')
+              if p.name == 'AutoArmor.java':
+                  s = s.replace('is.getItem() instanceof ElytraItem', 'is.isOf(Items.ELYTRA)')
+                  s = s.replace('ElytraItem.isUsable(is)', '(is.getDamage() < is.getMaxDamage() - 1)')
+                  s = s.replace('mc.player.getInventory().getStack(38).getItem() instanceof ElytraItem',
+                                'mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)')
+                  s = re.sub(r'return is\.contains\(DataComponentTypes\.EQUIPPABLE\) armorItem \? .*? : 0\) \+ prot;', 'return prot;', s)
+                  s = s.replace('return (is.getItem() instanceof ArmorItem armorItem ? (armorItem.getProtection() + (int) Math.ceil(armorItem.getToughness())) * 10 : 0) + prot;',
+                                'return prot;')
+              if p.name == 'NameTags.java':
+                  s = s.replace('ent.getInventory().armor.get(0)', 'ent.getEquippedStack(EquipmentSlot.FEET)')
+                  s = s.replace('ent.getInventory().armor.get(1)', 'ent.getEquippedStack(EquipmentSlot.LEGS)')
+                  s = s.replace('ent.getInventory().armor.get(2)', 'ent.getEquippedStack(EquipmentSlot.CHEST)')
+                  s = s.replace('ent.getInventory().armor.get(3)', 'ent.getEquippedStack(EquipmentSlot.HEAD)')
+                  s = s.replace('context.getMatrices().push();', 'context.getMatrices().pushMatrix();')
+                  s = s.replace('context.getMatrices().pop();', 'context.getMatrices().popMatrix();')
+                  s = re.sub(r'context\.getMatrices\(\)\.translate\(([^,()]+),\s*([^,()]+),\s*0(?:\.0[fF]?)?\)', r'context.getMatrices().translate((float) (\1), (float) (\2))', s)
+                  s = re.sub(r'context\.getMatrices\(\)\.scale\(([^,()]+),\s*([^,()]+),\s*1(?:\.0[fF]?)?\)', r'context.getMatrices().scale((float) (\1), (float) (\2))', s)
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, armorComponent, 0, 0);',
+                                'context.drawStackOverlay(mc.textRenderer, armorComponent, 0, 0);')
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, itemStack, offsetX + 8 + i * 18, offsetY + 7 + row * 18);',
+                                'context.drawStackOverlay(mc.textRenderer, itemStack, offsetX + 8 + i * 18, offsetY + 7 + row * 18);')
+                  s = s.replace('mc.world.getRegistryManager().get(Enchantments.PROTECTION.getRegistryRef())',
+                                'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT)')
+                  s = s.replace('mc.getStatusEffectSpriteManager()', 'new net.minecraft.client.texture.StatusEffectSpriteManager(mc.getTextureManager())')
+                  s = s.replace('context.drawTexture(TextureStorage.container,',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.container,')
+                  s = s.replace('TextureStorage.container, x, y, 0, 0, 176, 67, 176, 67)',
+                                'TextureStorage.container, x, y, 0f, 0f, 176, 67, 176, 67, 176, 67)')
+                  if 'import net.minecraft.entity.EquipmentSlot;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
+                  if 'import net.minecraft.registry.RegistryKeys;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.registry.RegistryKeys;\nimport net.minecraft.', 1)
+              if p.name in ('PotionHud.java', 'NameTags.java'):
+                  s = s.replace('mc.getStatusEffectSpriteManager()', 'new net.minecraft.client.texture.StatusEffectSpriteManager(mc.getTextureManager())')
+              if p.name == 'PotionHud.java':
+                  s = s.replace('context.getMatrices().push();', 'context.getMatrices().pushMatrix();')
+                  s = s.replace('context.getMatrices().pop();', 'context.getMatrices().popMatrix();')
+                  s = s.replace('context.getMatrices().translate(getPosX() + 2, getPosY() + 16 + y_offset, 0);',
+                                'context.getMatrices().translate(getPosX() + 2, getPosY() + 16 + y_offset);')
+              if p.name == 'Particles.java':
+                  s = s.replace('Render2DEngine.endBuildingTextured(', 'Render2DEngine.endBuilding(')
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
