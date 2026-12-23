@@ -327,11 +327,15 @@ jobs:
               # Convert every selected-slot write before replacing legacy reads.
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.getInventory\(\)\.selectedSlot\s*=\s*([^;]+);',
                          r'\1.getInventory().setSelectedSlot(\2);', s)
+              s = re.sub(r'(\.getInventory\(\))\.selectedSlot\b(?!\s*=)', r'\1.getSelectedSlot()', s)
               # Convert only true assignments, never equality comparisons.
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?\.getInventory\(\))\.getSelectedSlot\(\)\s*(?<![=])=(?!=)\s*([^;]+);',
                          r'\1.setSelectedSlot(\2);', s)
               # Input is now an immutable PlayerInput record; writes to legacy axes are removed,
               # reads use the current movement vector.
+              if p.name == 'AutoWalk.java':
+                  s = re.sub(r'if \(mode\.getValue\(\) == Mode\.Simple\)\s*\n\s*mc\.player\.input\.movementForward\s*=\s*1f;', 'if (mode.getValue() == Mode.Simple) mc.options.forwardKey.setPressed(true);', s)
+                  s = re.sub(r'if \(mode\.getValue\(\) == Mode\.Simple\)\s*\n\s*;?', 'if (mode.getValue() == Mode.Simple) mc.options.forwardKey.setPressed(true);', s)
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?)\.input\.(?:movementForward|movementSideways)\s*=\s*[^;]+;', ';', s)
               s = s.replace('.movementForward', '.getMovementInput().y')
               s = s.replace('.movementSideways', '.getMovementInput().x')
