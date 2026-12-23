@@ -7,114 +7,38 @@
           for p in root.rglob('*.java'):
               s = p.read_text(encoding='utf-8')
               original = s
-              s = s.replace('import net.minecraft.item.ArmorItem;\n', '')
-              s = s.replace('import net.minecraft.item.ElytraItem;\n', '')
-              s = s.replace('import net.minecraft.item.PickaxeItem;\n', '')
-              s = s.replace('import net.minecraft.item.SwordItem;\n', '')
-              s = re.sub(r'([A-Za-z_]\w*)\.contains\(DataComponentTypes\.EQUIPPABLE\) (\w+) \? \2\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
-              s = re.sub(r'\(([A-Za-z_]\w*)\.contains\(DataComponentTypes\.EQUIPPABLE\) (\w+)\) && \2\.getSlotType\(\) == EquipmentSlot\.HEAD', r'\1.get(DataComponentTypes.EQUIPPABLE) != null && \1.get(DataComponentTypes.EQUIPPABLE).slot() == EquipmentSlot.HEAD', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.isIn\(ItemTags\.SWORDS\) \w+', r'\1.isIn(ItemTags.SWORDS)', s)
-              s = re.sub(r'return \(is\.contains\(DataComponentTypes\.EQUIPPABLE\) armorItem \? .*? : 0\) \+ prot;', 'return prot;', s)
-              if 'DataComponentTypes.EQUIPPABLE' in s and 'import net.minecraft.component.DataComponentTypes;' not in s:
-                  s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\nimport net.minecraft.', 1)
-              if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
-                  s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
-              s = re.sub(r'\(([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+\) && \w+\.getSlotType\(\) == EquipmentSlot\.HEAD', r'\1.get(DataComponentTypes.EQUIPPABLE) != null && \1.get(DataComponentTypes.EQUIPPABLE).slot() == EquipmentSlot.HEAD', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem(?: \w+)?', r'\1.contains(DataComponentTypes.EQUIPPABLE)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ElytraItem', r'\1.isOf(Items.ELYTRA)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof PickaxeItem(?: \w+)?', r'\1.isIn(ItemTags.PICKAXES)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof SwordItem(?: \w+)?', r'\1.isIn(ItemTags.SWORDS)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \(.*?\) : 0', '0', s)
-              s = re.sub(r'ElytraItem\.isUsable\((\w+)\)', r'(\1.getDamage() < \1.getMaxDamage() - 1)', s)
-              s = s.replace('(is.contains(DataComponentTypes.EQUIPPABLE) armorItem ? 0 : 0) + prot', 'prot')
-              s = s.replace('mc.player.sendMessage(Text.of(', 'mc.player.sendMessage(Text.of(')
-              s = re.sub(r'mc\.player\.sendMessage\((Text\.of\(.*\))\);', r'mc.player.sendMessage(\1, false);', s)
-              s = s.replace('net.minecraft.client.gui.screen.DownloadingTerrainScreen', 'net.minecraft.client.gui.screen.LevelLoadingScreen')
+              for name in ('ArmorItem', 'ElytraItem', 'PickaxeItem', 'SwordItem'):
+                  s = s.replace(f'import net.minecraft.item.{name};\n', '')
+
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)',
+                         r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
+              s = re.sub(r'\(([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+\) && \w+\.getSlotType\(\) == EquipmentSlot\.HEAD',
+                         r'(\1.get(DataComponentTypes.EQUIPPABLE) != null && \1.get(DataComponentTypes.EQUIPPABLE).slot() == EquipmentSlot.HEAD)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem(?: \w+)?',
+                         r'\1.contains(DataComponentTypes.EQUIPPABLE)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ElytraItem',
+                         r'\1.isOf(Items.ELYTRA)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof PickaxeItem(?: \w+)?',
+                         r'\1.isIn(ItemTags.PICKAXES)', s)
+              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof SwordItem(?: \w+)?',
+                         r'\1.isIn(ItemTags.SWORDS)', s)
+              s = re.sub(r'ElytraItem\.isUsable\((\w+)\)',
+                         r'(\1.getDamage() < \1.getMaxDamage() - 1)', s)
+              s = re.sub(r'return \(is\.contains\(DataComponentTypes\.EQUIPPABLE\) armorItem \? .*? : 0\) \+ prot;',
+                         'return prot;', s)
+              s = re.sub(r'mc\.player\.sendMessage\((Text\.of\(.*\))\);',
+                         r'mc.player.sendMessage(\1, false);', s)
+              s = s.replace('net.minecraft.client.gui.screen.DownloadingTerrainScreen',
+                            'net.minecraft.client.gui.screen.LevelLoadingScreen')
               s = s.replace('DownloadingTerrainScreen', 'LevelLoadingScreen')
+
               if 'DataComponentTypes.EQUIPPABLE' in s and 'import net.minecraft.component.DataComponentTypes;' not in s:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\nimport net.minecraft.', 1)
               if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
                   s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
-              if s != original:
-                  p.write_text(s, encoding='utf-8')
-          PY
+              if 'Items.ELYTRA' in s and 'import net.minecraft.item.Items;' not in s and 'import net.minecraft.item.*;' not in s:
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.item.Items;\nimport net.minecraft.', 1)
 
-es
-          python3 - <<'PY'
-          import json
-          p='src/main/resources/fabric.mod.json'
-          with open(p, encoding='utf-8') as f: data=json.load(f)
-          data.setdefault('depends', {})['minecraft']='1.21.11'
-          data['depends']['fabricloader']='>=0.18.1'
-          data['depends']['fabric-api']='*'
-          with open(p,'w',encoding='utf-8') as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write('\n')
-          PY
-          chmod +x gradlew
-
-      - name: Commit imported Recode source
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Import original ThunderHack Recode source for 1.21.11" || echo "No source changes"
-          git push
-
-      - name: Migrate legacy Minecraft APIs
-        run: |
-          find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
-            -e 's|com.mojang.blaze3d.platform.GlStateManager|com.mojang.blaze3d.opengl.GlStateManager|g' \
-            -e 's/\.isFallFlying()/\.isGliding()/g' \
-            -e 's|net.minecraft.util.UseAction|net.minecraft.item.consume.UseAction|g' \
-            -e 's/InputUtil.isKeyPressed(mc.getWindow().getHandle(),/InputUtil.isKeyPressed(mc.getWindow(),/g' \
-            -e 's/isCoolingDown(Items.SHIELD)/isCoolingDown(new ItemStack(Items.SHIELD))/g'
-
-      - name: Apply verified package migrations
-        run: |
-          find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
-            -e 's|net.minecraft.client.util.SkinTextures|net.minecraft.entity.player.SkinTextures|g'
-
-      - name: Migrate item display and render model type names
-        run: |
-          find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
-            -e 's|net.minecraft.client.render.model.json.ModelTransformationMode|net.minecraft.item.ItemDisplayContext|g' \
-            -e 's/ModelTransformationMode/ItemDisplayContext/g' \
-            -e 's|net.minecraft.particle.EntityEffectParticleEffect|net.minecraft.particle.TintedParticleEffect|g' \
-            -e 's/EntityEffectParticleEffect/TintedParticleEffect/g' \
-            -e 's/PlayerEntityModel<PlayerEntity>/PlayerEntityModel/g'
-
-      - name: Migrate item equipment component API
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          root = Path('src/main/java')
-          for p in root.rglob('*.java'):
-              s = p.read_text(encoding='utf-8')
-              original = s
-              s = s.replace('import net.minecraft.item.ArmorItem;\n', '')
-              s = s.replace('import net.minecraft.item.ElytraItem;\n', '')
-              s = s.replace('import net.minecraft.item.PickaxeItem;\n', '')
-              s = s.replace('import net.minecraft.item.SwordItem;\n', '')
-              if 'DataComponentTypes.EQUIPPABLE' in s and 'import net.minecraft.component.DataComponentTypes;' not in s:
-                  s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\nimport net.minecraft.', 1)
-              if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
-                  s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
-              s = re.sub(r'\(([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+\) && \w+\.getSlotType\(\) == EquipmentSlot\.HEAD', r'\1.get(DataComponentTypes.EQUIPPABLE) != null && \1.get(DataComponentTypes.EQUIPPABLE).slot() == EquipmentSlot.HEAD', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem(?: \w+)?', r'\1.contains(DataComponentTypes.EQUIPPABLE)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ElytraItem', r'\1.isOf(Items.ELYTRA)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof PickaxeItem(?: \w+)?', r'\1.isIn(ItemTags.PICKAXES)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof SwordItem(?: \w+)?', r'\1.isIn(ItemTags.SWORDS)', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \w+\.getSlotType\(\) : EquipmentSlot\.(?:CHEST|BODY)', r'\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
-              s = re.sub(r'([A-Za-z_]\w*)\.getItem\(\) instanceof ArmorItem \w+ \? \(.*?\) : 0', '0', s)
-              s = re.sub(r'ElytraItem\.isUsable\((\w+)\)', r'(\1.getDamage() < \1.getMaxDamage() - 1)', s)
-              s = s.replace('(is.contains(DataComponentTypes.EQUIPPABLE) armorItem ? 0 : 0) + prot', 'prot')
-              s = s.replace('mc.player.sendMessage(Text.of(', 'mc.player.sendMessage(Text.of(')
-              s = re.sub(r'mc\.player\.sendMessage\((Text\.of\(.*\))\);', r'mc.player.sendMessage(\1, false);', s)
-              s = s.replace('net.minecraft.client.gui.screen.DownloadingTerrainScreen', 'net.minecraft.client.gui.screen.LevelLoadingScreen')
-              s = s.replace('DownloadingTerrainScreen', 'LevelLoadingScreen')
               if s != original:
                   p.write_text(s, encoding='utf-8')
           PY
