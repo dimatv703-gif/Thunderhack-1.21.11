@@ -87,7 +87,9 @@ jobs:
       - name: Build and collect migration errors
         id: build
         continue-on-error: true
-        run: ./gradlew --no-daemon clean build
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon clean build 2>&1 | tee build.log
 
       - name: Upload build output and diagnostics
         if: always()
@@ -97,4 +99,5 @@ jobs:
           path: |
             build/libs/*.jar
             build/reports/
+            build.log
           if-no-files-found: warn
