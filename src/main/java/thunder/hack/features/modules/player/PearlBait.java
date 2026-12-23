@@ -17,7 +17,7 @@ public class PearlBait extends Module {
     public void onEntitySpawn(EventEntitySpawn e) {
         if (e.getEntity() instanceof EnderPearlEntity)
             mc.world.getPlayers().stream()
-                    .min(Comparator.comparingDouble((p) -> p.squaredDistanceTo(e.getEntity().getPos())))
+                    .min(Comparator.comparingDouble((p) -> p.squaredDistanceTo(e.getEntity().getEntityPos())))
                     .ifPresent((player) -> {
                         if (player.equals(mc.player) && mc.player.isOnGround()) {
                             mc.player.setVelocity(0, 0, 0);
