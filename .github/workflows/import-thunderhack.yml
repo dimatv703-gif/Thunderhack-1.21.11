@@ -2524,22 +2524,21 @@ jobs:
           for p in root.rglob("*.java"):
               s = p.read_text(encoding="utf-8")
               original = s
-              s = s.replace("import static thunder.hack.core.manager.IManager.mc;" + nl, "")
-              s = s.replace("import static thunder.hack.features.modules.Module.mc;" + nl, "")
-              s = s.replace("IManager.mc", "MinecraftClient.getInstance()")
-              s = s.replace("Module.mc", "MinecraftClient.getInstance()")
 
-              if ("implements IManager" in s or
-                  "extends Module" in s or
-                  "extends HudElement" in s or
-                  "import static thunder.hack.core.manager.IManager.mc;" in original or
-                  "import static thunder.hack.features.modules.Module.mc;" in original or
-                  p.name == "Module.java"):
-                  s = re.sub(bs + "bmc" + bs + ".", "MinecraftClient.getInstance().", s)
-
-              if p.name == "Module.java":
+              # Remove static MinecraftClient snapshots from shared base classes.
+              if p.name in ("Module.java", "Command.java"):
                   s = nl.join(line for line in s.split(nl)
-                               if line.strip() != "public static final MinecraftClient mc = MinecraftClient.getInstance();")
+                               if not re.search(r"(?:public|protected|private)?\s*static\s+final\s+MinecraftClient mc = MinecraftClient.getInstance\(\);", line))
+
+              # Files with their own local/parameter named mc must keep that local variable.
+              has_local_mc = re.search(r"\bMinecraftClient\s+mc\b|\bvar\s+mc\b", s) is not None
+              if not has_local_mc:
+                  s = s.replace("import static thunder.hack.core.manager.IManager.mc;" + nl, "")
+                  s = s.replace("import static thunder.hack.features.modules.Module.mc;" + nl, "")
+                  s = s.replace("IManager.mc", "MinecraftClient.getInstance()")
+                  s = s.replace("Module.mc", "MinecraftClient.getInstance()")
+                  s = re.sub(r"\b[A-Za-z_$][A-Za-z0-9_$]*\.mc\.", "MinecraftClient.getInstance().", s)
+                  s = re.sub(bs + "bmc" + bs + ".", "MinecraftClient.getInstance().", s)
 
               if s != original and "MinecraftClient.getInstance()" in s and "import net.minecraft.client.MinecraftClient;" not in s:
                   first_import = s.find("import ")
