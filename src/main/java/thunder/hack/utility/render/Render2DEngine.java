@@ -31,6 +31,7 @@ import java.util.Stack;
 import static thunder.hack.features.modules.Module.mc;
 
 public class Render2DEngine {
+    private static Identifier boundTexture;
     private record QueuedText(String text, double x, double y, int color) {}
     private static final java.util.List<QueuedText> TEXT_QUEUE = new java.util.ArrayList<>();
 
