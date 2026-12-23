@@ -362,6 +362,43 @@ jobs:
                   p.write_text(s, encoding='utf-8')
           PY
 
+      - name: Apply remaining 1.21.11 compile migrations
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('src/main/java')
+          for p in root.rglob('*.java'):
+              s = p.read_text(encoding='utf-8')
+              old = s
+              # 1.21.11 inventory and movement packet signatures.
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_\.]*?\.getInventory\(\))\.getSelectedSlot\(\)\s*=\s*([^;]+);',
+                         r'\1.setSelectedSlot(\2);', s)
+              s = re.sub(r'new PlayerMoveC2SPacket\.LookAndOnGround\(([^;]*?),\s*(mc\.player\.isOnGround\(\))\)',
+                         r'new PlayerMoveC2SPacket.LookAndOnGround(\1, \2, false)', s)
+              s = s.replace('mc.getEntityRenderDispatcher().camera.getPos()', 'mc.getEntityRenderDispatcher().camera.getCameraPos()')
+              s = s.replace('target.getPos()', 'target.getEntityPos()')
+              s = s.replace('entity.getPos()', 'entity.getEntityPos()')
+              s = s.replace('pl.getPos()', 'pl.getEntityPos()')
+              s = s.replace('camera.getPos()', 'camera.getCameraPos()')
+              # GUI matrices in 1.21.11 use Matrix3x2fStack.
+              s = s.replace('context.getMatrices().push()', 'context.getMatrices().pushMatrix()')
+              s = s.replace('context.getMatrices().pop()', 'context.getMatrices().popMatrix()')
+              s = re.sub(r'(context\.getMatrices\(\)\.translate\([^,()]+,\s*[^,()]+),\s*0(?:\.0[fF]?)?\)', r'\1)', s)
+              s = re.sub(r'(context\.getMatrices\(\)\.scale\([^,()]+,\s*[^,()]+),\s*1(?:\.0[fF]?)?\)', r'\1)', s)
+              # Matrix3x2fStack rotation is scalar Z rotation, not quaternion multiplication.
+              s = re.sub(r'context\.getMatrices\(\)\.multiply\(RotationAxis\.NEGATIVE_Z\.rotation\(([^()]*(?:\([^()]*\)[^()]*)*)\)\)',
+                         r'context.getMatrices().rotate(-\1)', s)
+              s = re.sub(r'context\.getMatrices\(\)\.multiply\(RotationAxis\.POSITIVE_Z\.rotationDegrees\(([^()]*)\)\)',
+                         r'context.getMatrices().rotate((float) Math.toRadians(\1))', s)
+              # Camera position accessor changed.
+              s = s.replace('camera.getPos()', 'camera.getCameraPos()')
+              # Entity world accessor on LivingEntity render calls.
+              s = s.replace('entity.getWorld(), light, OverlayTexture.DEFAULT_UV', 'entity.getEntityWorld(), light, OverlayTexture.DEFAULT_UV')
+              if s != old:
+                  p.write_text(s, encoding='utf-8')
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
