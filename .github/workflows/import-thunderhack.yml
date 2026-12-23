@@ -1760,9 +1760,9 @@ jobs:
               "public interface ISPacketEntityVelocity {\n"
               " @Accessor(\"velocity\") Vec3d getVelocity();\n"
               " @Mutable @Accessor(\"velocity\") void setVelocity(Vec3d velocity);\n"
-              " default void setMotionX(double x) { Vec3d v=getVelocity(); setVelocity(new Vec3d(x,v.y,v.z)); }\n"
-              " default void setMotionY(double y) { Vec3d v=getVelocity(); setVelocity(new Vec3d(v.x,y,v.z)); }\n"
-              " default void setMotionZ(double z) { Vec3d v=getVelocity(); setVelocity(new Vec3d(v.x,v.y,z)); }\n"
+              " default void setMotionX(double x) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(x,v.y,v.z)); }\n"
+              " default void setMotionY(double y) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(v.x,y,v.z)); }\n"
+              " default void setMotionZ(double z) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(v.x,v.y,z)); }\n"
               "}\n", encoding="utf-8")
 
           for name in ("IPlayerPositionLookS2CPacket", "ISPacketPlayerPosLook"):
@@ -1841,9 +1841,9 @@ jobs:
               "public interface ISPacketEntityVelocity {\n"
               " @Accessor(\"velocity\") Vec3d getVelocity();\n"
               " @Mutable @Accessor(\"velocity\") void setVelocity(Vec3d velocity);\n"
-              " default void setMotionX(double x) { Vec3d v=getVelocity(); setVelocity(new Vec3d(x,v.y,v.z)); }\n"
-              " default void setMotionY(double y) { Vec3d v=getVelocity(); setVelocity(new Vec3d(v.x,y,v.z)); }\n"
-              " default void setMotionZ(double z) { Vec3d v=getVelocity(); setVelocity(new Vec3d(v.x,v.y,z)); }\n"
+              " default void setMotionX(double x) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(x,v.y,v.z)); }\n"
+              " default void setMotionY(double y) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(v.x,y,v.z)); }\n"
+              " default void setMotionZ(double z) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(v.x,v.y,z)); }\n"
               "}\n", encoding="utf-8")
 
           for name in ("IPlayerPositionLookS2CPacket", "ISPacketPlayerPosLook"):
