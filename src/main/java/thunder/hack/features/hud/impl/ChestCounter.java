@@ -23,7 +23,7 @@ public class ChestCounter extends HudElement {
     }
     public void onRender2D(DrawContext context) {
         super.onRender2D(context);
-        net.minecraft.client.util.math.net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
+        net.minecraft.client.util.math.MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());
         Pair<Integer, Integer> chests = getChestCount();
         String str = "Chests: " + Formatting.WHITE + "S:" + chests.getLeft() + " D:" + chests.getRight();
         float pX = getPosX() > mc.getWindow().getScaledWidth() / 2f ? getPosX() - FontRenderers.getModulesRenderer().getStringWidth(str) : getPosX();
