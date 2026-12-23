@@ -2,7 +2,7 @@ package thunder.hack.features.modules.render;
 
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.OtherClientPlayerEntity;
@@ -101,28 +101,28 @@ public class LogoutSpots extends Module {
     }
 
     public void onRender3D(MatrixStack s) {
-        RenderSystem.enableBlend();
-        RenderSystem.disableDepthTest();
+        GlStateManager._enableBlend();
+        GlStateManager._disableDepthTest();
         if (renderMode.is(RenderMode.Box)) RenderSystem.defaultBlendFunc();
-        else RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+        else GlStateManager._blendFuncSeparate(770, 1, 1, 0);
         for (UUID uuid : logoutCache.keySet()) {
             final PlayerEntity data = logoutCache.get(uuid);
             if (data != null) {
                 if (renderMode.is(RenderMode.Box)) {
                     Render3DEngine.drawBoxOutline(data.getBoundingBox(), color.getValue().getColorObject(), 2);
                 } else {
-                    PlayerEntityModel<PlayerEntity> modelPlayer = new PlayerEntityModel<>(new EntityRendererFactory.Context(
+                    PlayerEntityModel modelPlayer = new PlayerEntityModel<>(new EntityRendererFactory.Context(
                             mc.getEntityRenderDispatcher(), mc.getItemRenderer(),
                             mc.getBlockRenderManager(), mc.getEntityRenderDispatcher().getHeldItemRenderer(),
-                            mc.getResourceManager(), mc.getEntityModelLoader(), mc.textRenderer).getPart(EntityModelLayers.PLAYER), false);
+                            mc.getResourceManager(), mc.getLoadedEntityModels(), mc.textRenderer).getPart(EntityModelLayers.PLAYER), false);
                     modelPlayer.getHead().scale(new Vector3f(-0.3f, -0.3f, -0.3f));
 
                     renderEntity(s, data, modelPlayer, ((OtherClientPlayerEntity)data).getSkinTextures().texture(), color.getValue().getAlpha());
                 }
             }
         }
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
+        GlStateManager._enableDepthTest();
+        GlStateManager._disableBlend();
     }
 
     public void onRender2D(DrawContext context) {
@@ -162,10 +162,10 @@ public class LogoutSpots extends Module {
         modelBase.jacket.visible = true;
         modelBase.hat.visible = true;
 
-        double x = entity.getX() - mc.getEntityRenderDispatcher().camera.getPos().getX();
+        double x = entity.getX() - mc.getEntityRenderDispatcher().camera.getCameraPos().getX();
         double y = entity.getY() - mc.getEntityRenderDispatcher().camera.getPos().getY();
         double z = entity.getZ() - mc.getEntityRenderDispatcher().camera.getPos().getZ();
-        ((IEntity) entity).setPos(entity.getPos());
+        ((IEntity) entity).setPos(entity.getEntityPos());
         matrices.push();
         matrices.translate((float) x, (float) y, (float) z);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotation(MathUtility.rad(180 - entity.bodyYaw)));
@@ -173,19 +173,14 @@ public class LogoutSpots extends Module {
         modelBase.animateModel((PlayerEntity) entity, entity.limbAnimator.getPos(), entity.limbAnimator.getSpeed(), Render3DEngine.getTickDelta());
         float limbSpeed = Math.min(entity.limbAnimator.getSpeed(), 1f);
         modelBase.setAngles((PlayerEntity) entity, entity.limbAnimator.getPos(), limbSpeed, entity.age, entity.headYaw - entity.bodyYaw, entity.getPitch());
-        BufferBuilder buffer;
-        if (renderMode.is(RenderMode.TexturedChams)) {
-            RenderSystem.setShaderTexture(0, texture);
-            RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-            buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        } else {
-            RenderSystem.setShader(GameRenderer::getPositionProgram);
-            buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
-        }
-        RenderSystem.setShaderColor(color.getValue().getGlRed(), color.getValue().getGlGreen(), color.getValue().getGlBlue(), alpha / 255f);
-        modelBase.render(matrices, buffer, 10, 0);
-        Render2DEngine.endBuilding(buffer);
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        modelBase.setAngles((PlayerEntity) entity,
+                entity.limbAnimator.getAnimationProgress(Render3DEngine.getTickDelta()),
+                Math.min(entity.limbAnimator.getAmplitude(Render3DEngine.getTickDelta()), 1f),
+                entity.age, entity.headYaw - entity.bodyYaw, entity.getPitch());
+        VertexConsumerProvider.Immediate consumers = mc.getBufferBuilders().getEntityVertexConsumers();
+        net.minecraft.client.render.VertexConsumer vertexConsumer = consumers.getBuffer(RenderLayer.getEntityTranslucent(texture));
+        modelBase.render(matrices, vertexConsumer, 15728880, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, color.getValue().getRawColor());
+        consumers.draw();
         matrices.pop();
     }
 
