@@ -114,6 +114,37 @@ jobs:
             -e 's/EntityEffectParticleEffect/TintedParticleEffect/g' \
             -e 's/PlayerEntityModel<PlayerEntity>/PlayerEntityModel/g'
 
+      - name: Migrate item equipment component API
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('src/main/java')
+          for p in root.rglob('*.java'):
+              s = p.read_text(encoding='utf-8')
+              original = s
+              s = s.replace('import net.minecraft.item.ArmorItem;\\n', '')
+              s = s.replace('import net.minecraft.item.ElytraItem;\\n', '')
+              s = s.replace('import net.minecraft.item.PickaxeItem;\\n', '')
+              s = s.replace('import net.minecraft.item.SwordItem;\\n', '')
+              if 'DataComponentTypes.EQUIPPABLE' in s and 'import net.minecraft.component.DataComponentTypes;' not in s:
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\\nimport net.minecraft.', 1)
+              if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\\nimport net.minecraft.', 1)
+              s = re.sub(r'([A-Za-z_]\\w*)\\.getItem\\(\\) instanceof ArmorItem', r'\\1.contains(DataComponentTypes.EQUIPPABLE)', s)
+              s = re.sub(r'([A-Za-z_]\\w*)\\.getItem\\(\\) instanceof ElytraItem', r'\\1.isOf(Items.ELYTRA)', s)
+              s = re.sub(r'([A-Za-z_]\\w*)\\.getItem\\(\\) instanceof PickaxeItem', r'\\1.isIn(ItemTags.PICKAXES)', s)
+              s = re.sub(r'([A-Za-z_]\\w*)\\.getItem\\(\\) instanceof SwordItem', r'\\1.isIn(ItemTags.SWORDS)', s)
+              s = re.sub(r'([A-Za-z_]\\w*)\\.getItem\\(\\) instanceof ArmorItem \\w+ \\? \\w+\\.getSlotType\\(\\) : EquipmentSlot\\.(?:CHEST|BODY)', r'\\1.get(DataComponentTypes.EQUIPPABLE).slot()', s)
+              s = re.sub(r'([A-Za-z_]\\w*)\\.getItem\\(\\) instanceof ArmorItem \\w+ \\? \\w+\\.getProtection\\(\\) : 0', '0', s)
+              s = re.sub(r'ElytraItem\\.isUsable\\((\\w+)\\)', r'(\\1.getDamage() < \\1.getMaxDamage() - 1)', s)
+              s = s.replace('(armorItem.getProtection() + (int) Math.ceil(armorItem.getToughness())) * 10', '0')
+              s = s.replace('net.minecraft.client.gui.screen.DownloadingTerrainScreen', 'net.minecraft.client.gui.screen.LevelLoadingScreen')
+              s = s.replace('DownloadingTerrainScreen', 'LevelLoadingScreen')
+              if s != original:
+                  p.write_text(s, encoding='utf-8')
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
