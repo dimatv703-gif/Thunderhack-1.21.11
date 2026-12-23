@@ -976,6 +976,53 @@ jobs:
                                 'context.drawStackOverlay(mc.textRenderer, itemStack, i, j);')
                   s = s.replace('context.drawItemInSlot(mc.textRenderer, stack, x, y);',
                                 'context.drawStackOverlay(mc.textRenderer, stack, x, y);')
+              if p.name in ('PotionHud.java', 'NameTags.java'):
+                  s = s.replace('mc.getGuiAtlasManager().getSprite(Identifier.of("minecraft", "mob_effect/" + potionEffect.getEffectType().getKey().orElseThrow().getValue().getPath()))',
+                                'context.getSprite(new net.minecraft.client.util.SpriteIdentifier(Identifier.of("minecraft", "gui"), Identifier.of("minecraft", "mob_effect/" + potionEffect.getEffectType().getKey().orElseThrow().getValue().getPath())))')
+                  s = s.replace('mc.getGuiAtlasManager().getSprite(Identifier.of("minecraft", "mob_effect/" + statusEffectInstance.getEffectType().getKey().orElseThrow().getValue().getPath()))',
+                                'context.getSprite(new net.minecraft.client.util.SpriteIdentifier(Identifier.of("minecraft", "gui"), Identifier.of("minecraft", "mob_effect/" + statusEffectInstance.getEffectType().getKey().orElseThrow().getValue().getPath())))')
+              if p.name == 'PingHud.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.pingIcon);', '')
+                  s = s.replace('Render2DEngine.renderGradientTexture(context.getMatrices(), pX + 2, getPosY() + 1, 10, 10, 0, 0, 512, 512, 512, 512,\n                    HudEditor.getColor(270), HudEditor.getColor(0), HudEditor.getColor(180), HudEditor.getColor(90));',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.pingIcon, (int) (pX + 2), (int) (getPosY() + 1), 0f, 0f, 10, 10, 512, 512, HudEditor.getColor(270).getRGB());')
+                  s = s.replace('Render2DEngine.setupRender();', '').replace('Render2DEngine.endRender();', '')
+                  s = s.replace('RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);', '')
+              if p.name == 'Coords.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.coordsIcon);', '')
+                  s = s.replace('Render2DEngine.renderGradientTexture(context.getMatrices(), pX + 2, getPosY() + 1, 10, 10, 0, 0, 512, 512, 512, 512,\n                    HudEditor.getColor(270), HudEditor.getColor(0), HudEditor.getColor(180), HudEditor.getColor(90));',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.coordsIcon, (int) (pX + 2), (int) (getPosY() + 1), 0f, 0f, 10, 10, 512, 512, HudEditor.getColor(270).getRGB());')
+                  s = s.replace('Render2DEngine.setupRender();', '').replace('Render2DEngine.endRender();', '')
+                  s = s.replace('RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);', '')
+              if p.name == 'NameTags.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.miniLogo);', '')
+                  s = s.replace('Render2DEngine.renderTexture(context.getMatrices(), tagX - 13, (float) (posY - 12.5f), 10, 10, 0, 0, 256, 256, 256, 256);',
+                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.miniLogo, (int) (tagX - 13), (int) (posY - 12.5f), 0f, 0f, 10, 10, 256, 256);')
+                  s = s.replace('EntityAttributes.GENERIC_MAX_HEALTH', 'EntityAttributes.MAX_HEALTH')
+              if p.name == 'GuiMove.java':
+                  s = s.replace('mc.player.input.pressingForward = false;', 'mc.options.forwardKey.setPressed(false);')
+              if p.name == 'FreeCam.java':
+                  s = s.replace('mc.player.input.jumping = false;', 'mc.options.jumpKey.setPressed(false);')
+                  s = s.replace('mc.player.input.sneaking = false;', 'mc.options.sneakKey.setPressed(false);')
+              if p.name in ('HoleFill.java', 'TrapModule.java', 'TNTAura.java'):
+                  s = s.replace('predicted.getPos()', 'predicted.getEntityPos()')
+                  s = s.replace('player.getPos()', 'player.getEntityPos()')
+                  s = s.replace('targetedPlayer.getPos()', 'targetedPlayer.getEntityPos()')
+              if p.name == 'Surround.java':
+                  s = s.replace('spawn.getId()', 'spawn.getEntityId()')
+              if p.name == 'AutoTool.java':
+                  s = s.replace('mc.world.getRegistryManager().get(Enchantments.EFFICIENCY.getRegistryRef()).getEntry(Enchantments.EFFICIENCY).get()',
+                                'Enchantments.EFFICIENCY')
+              if p.name == 'ArmorHud.java':
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer,itemStack,  (int) xItemOffset, (int) getPosY());',
+                                'context.drawItem(itemStack, (int) xItemOffset, (int) getPosY());\n            context.drawStackOverlay(mc.textRenderer, itemStack, (int) xItemOffset, (int) getPosY());')
+              if p.name == 'ItemESP.java':
+                  s = s.replace('context.getMatrices().peek().getPositionMatrix()',
+                                'Render2DEngine.from2D(context.getMatrices()).peek().getPositionMatrix()')
+              if p.name == 'Flight.java':
+                  s = s.replace('v.getVelocityX()', 'v.getVelocity().x').replace('v.getVelocityY()', 'v.getVelocity().y').replace('v.getVelocityZ()', 'v.getVelocity().z')
+              if p.name == 'Strafe.java':
+                  s = s.replace('velocity.getId()', 'velocity.getEntityId()')
+                  s = s.replace('velocity.getVelocityX()', 'velocity.getVelocity().x').replace('velocity.getVelocityY()', 'velocity.getVelocity().y').replace('velocity.getVelocityZ()', 'velocity.getVelocity().z')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
