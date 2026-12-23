@@ -95,11 +95,15 @@ jobs:
         run: |
           find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
             -e 's|com.mojang.blaze3d.platform.GlStateManager|com.mojang.blaze3d.opengl.GlStateManager|g' \
-            -e 's/\.getPos()/\.getEntityPos()/g' \
             -e 's/\.isFallFlying()/\.isGliding()/g' \
             -e 's|net.minecraft.util.UseAction|net.minecraft.item.consume.UseAction|g' \
             -e 's/InputUtil.isKeyPressed(mc.getWindow().getHandle(),/InputUtil.isKeyPressed(mc.getWindow(),/g' \
             -e 's/isCoolingDown(Items.SHIELD)/isCoolingDown(new ItemStack(Items.SHIELD))/g'
+
+      - name: Apply verified package migrations
+        run: |
+          find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
+            -e 's|net.minecraft.client.util.SkinTextures|net.minecraft.entity.player.SkinTextures|g'
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
