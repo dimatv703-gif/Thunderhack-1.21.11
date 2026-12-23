@@ -202,7 +202,7 @@ public final class PistonAura extends Module {
         final float[] angle = InteractionUtility.getPlaceAngle(redStonePos, interact.getValue(), false);
         if (angle == null) return;
         if (extra) {
-            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0], angle[1], mc.player.isOnGround()));
+            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0], angle[1], mc.player.isOnGround(), false));
         } else {
             mc.player.setYaw(angle[0]);
             mc.player.setPitch(angle[1]);
@@ -239,7 +239,7 @@ public final class PistonAura extends Module {
         if (result == null) return;
         float[] angle = InteractionUtility.calculateAngle(rotations);
         if (extra) {
-            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0] + MathUtility.random(-0.2f, 0.2f), angle[1], mc.player.isOnGround()));
+            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0] + MathUtility.random(-0.2f, 0.2f), angle[1], mc.player.isOnGround(), false));
         } else {
             mc.player.setYaw(angle[0] + MathUtility.random(-0.2f, 0.2f));
             mc.player.setPitch(angle[1]);
@@ -285,7 +285,7 @@ public final class PistonAura extends Module {
         float[] angle = InteractionUtility.getPlaceAngle(firePos, interact.getValue(), false);
         if (angle == null) return;
         if (extra) {
-            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0], angle[1], mc.player.isOnGround()));
+            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0], angle[1], mc.player.isOnGround(), false));
         } else {
             mc.player.setYaw(angle[0]);
             mc.player.setPitch(angle[1]);
@@ -352,7 +352,7 @@ public final class PistonAura extends Module {
         final float[] angle = InteractionUtility.getPlaceAngle(pistonPos, interact.getValue(), false);
         if (angle == null) return;
         if (extra) {
-            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0], angle[1], mc.player.isOnGround()));
+            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle[0], angle[1], mc.player.isOnGround(), false));
         } else {
             mc.player.setYaw(angle[0]);
             mc.player.setPitch(angle[1]);
@@ -378,7 +378,7 @@ public final class PistonAura extends Module {
             sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(angle2, 0, mc.player.isOnGround()));
             float prevYaw = mc.player.getYaw();
             mc.player.setYaw(angle2);
-            mc.player.prevYaw = angle2;
+            mc.player.lastYaw = angle2;
             ((IClientPlayerEntity) mc.player).setLastYaw(angle2);
             int prevSlot = mc.player.getInventory().selectedSlot;
             InteractionUtility.placeBlock(pistonPos, InteractionUtility.Rotate.None, interact.getValue(), placeMode.getValue(), piston_slot, false, false);
@@ -518,9 +518,9 @@ public final class PistonAura extends Module {
 
     public void breakCrystal() {
         for (Entity ent : mc.world.getEntities()) {
-            if (!(ent instanceof EndCrystalEntity) || target.squaredDistanceTo(ent.getPos()) > 16 || ent.age < 2)
+            if (!(ent instanceof EndCrystalEntity) || target.squaredDistanceTo(ent.getEntityPos()) > 16 || ent.age < 2)
                 continue;
-            float[] angle = InteractionUtility.calculateAngle(ent.getPos());
+            float[] angle = InteractionUtility.calculateAngle(ent.getEntityPos());
             mc.player.setYaw(angle[0] + MathUtility.random(-3f, 3f));
             mc.player.setPitch(angle[1]);
             if (attackTimer.passedMs(200)) {
@@ -857,7 +857,7 @@ public final class PistonAura extends Module {
 
         public Structure(@NotNull PlayerEntity target, @NotNull BlockPos crystalPos, @NotNull BlockPos pistonPos, @NotNull BlockPos pistonHeadPos, BlockPos[] redStonePos, BlockPos[] firePos) {
             this.target = target;
-            this.targetPos = BlockPos.ofFloored(target.getPos());
+            this.targetPos = BlockPos.ofFloored(target.getEntityPos());
             this.pistonPos = canPlace(targetPos.add(pistonPos.getX(), pistonPos.getY() + 1, pistonPos.getZ())) ? targetPos.add(pistonPos.getX(), pistonPos.getY() + 1, pistonPos.getZ()) : null;
             this.crystalPos = getPlaceData(targetPos.add(crystalPos.getX(), crystalPos.getY(), crystalPos.getZ())) != null ? targetPos.add(crystalPos.getX(), crystalPos.getY(), crystalPos.getZ()) : null;
             this.pistonHeadPos = mc.world.isAir(targetPos.add(pistonHeadPos.getX(), pistonHeadPos.getY() + 1, pistonHeadPos.getZ())) ? targetPos.add(pistonHeadPos.getX(), pistonHeadPos.getY() + 1, pistonHeadPos.getZ()) : null;
