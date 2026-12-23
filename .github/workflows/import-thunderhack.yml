@@ -945,6 +945,37 @@ jobs:
                   for key in ['PROTECTION', 'BLAST_PROTECTION', 'FIRE_PROTECTION', 'PROJECTILE_PROTECTION', 'BINDING_CURSE', 'UNBREAKING', 'MENDING']:
                       s = s.replace('mc.world.getRegistryManager().get(Enchantments.' + key + '.getRegistryRef()).getEntry(Enchantments.' + key + ').get()',
                                     'Enchantments.' + key)
+              # 1.21.11 Full movement packet includes horizontal-collision state.
+              marker = 'new PlayerMoveC2SPacket.Full('
+              pos = 0
+              while True:
+                  start = s.find(marker, pos)
+                  if start < 0: break
+                  a = start + len(marker); depth = 1; i = a
+                  while i < len(s) and depth:
+                      if s[i] == '(': depth += 1
+                      elif s[i] == ')': depth -= 1
+                      i += 1
+                  if depth: break
+                  body = s[a:i-1]; args=[]; last=0; nested=0
+                  for k,ch in enumerate(body):
+                      if ch == '(': nested += 1
+                      elif ch == ')': nested -= 1
+                      elif ch == ',' and nested == 0:
+                          args.append(body[last:k].strip()); last=k+1
+                  args.append(body[last:].strip())
+                  if len(args) == 6:
+                      replacement = marker + ', '.join(args) + ', false)'
+                      s = s[:start] + replacement + s[i:]
+                      pos = start + len(replacement)
+                  else: pos = i
+              if p.name == 'AutoBed.java':
+                  s = s.replace('mc.world.getDimension().bedWorks()', 'mc.world.getRegistryKey().equals(net.minecraft.world.World.OVERWORLD)')
+              if p.name == 'Hotbar.java':
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, itemStack, i, j);',
+                                'context.drawStackOverlay(mc.textRenderer, itemStack, i, j);')
+                  s = s.replace('context.drawItemInSlot(mc.textRenderer, stack, x, y);',
+                                'context.drawStackOverlay(mc.textRenderer, stack, x, y);')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
