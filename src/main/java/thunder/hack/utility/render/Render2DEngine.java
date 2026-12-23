@@ -79,27 +79,6 @@ public class Render2DEngine {
     }
 
 
-    // Compatibility helpers used by the 1.21.11 render pipeline.
-    public static void bindTexture(net.minecraft.util.Identifier texture) {
-        // Texture is bound by the RenderLayer created for the corresponding draw call.
-    }
-
-    public static void endBuildingLines(BufferBuilder builder) {
-        BuiltBuffer built = builder.endNullable();
-        if (built != null) RenderLayers.linesTranslucent().draw(built);
-    }
-
-    public static void drawQuadStrip(net.minecraft.client.gui.DrawContext context,
-                                     float x0, float y0, float x1, float y1,
-                                     float x2, float y2, float x3, float y3, Color color) {
-        float minX = Math.min(Math.min(x0, x1), Math.min(x2, x3));
-        float minY = Math.min(Math.min(y0, y1), Math.min(y2, y3));
-        float maxX = Math.max(Math.max(x0, x1), Math.max(x2, x3));
-        float maxY = Math.max(Math.max(y0, y1), Math.max(y2, y3));
-        if (maxX > minX && maxY > minY) context.fill((int) minX, (int) minY, (int) Math.ceil(maxX), (int) Math.ceil(maxY), color.getRGB());
-    }
-
-
     public static TextureColorProgram TEXTURE_COLOR_PROGRAM;
     public static HudShader HUD_SHADER;
     public static RectangleShader RECTANGLE_SHADER;
