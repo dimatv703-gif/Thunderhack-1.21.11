@@ -19,28 +19,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download original ThunderHack Recode
-        run: |
-          git clone https://github.com/Pan4ur/ThunderHack-Recode.git /tmp/thunderhack
-          cd /tmp/thunderhack
-          git checkout 49c76bcc5a5e4fbd12b06305c09f0c8fb76c510b
-
-      - name: Import original source and assets
-        run: |
-          rm -rf src
-          cp -a /tmp/thunderhack/src ./src
-          cp /tmp/thunderhack/LICENSE ./LICENSE
-          cp /tmp/thunderhack/README.md ./README.md
-          cp /tmp/thunderhack/gradlew ./gradlew
-          cp /tmp/thunderhack/gradlew.bat ./gradlew.bat
-          mkdir -p gradle/wrapper
-          cp /tmp/thunderhack/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/
-          cp /tmp/thunderhack/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/
-          cp /tmp/thunderhack/settings.gradle ./settings.gradle
-          cp /tmp/thunderhack/build.gradle ./build.gradle
-          cp /tmp/thunderhack/gradle.properties ./gradle.properties
-          if [ -d /tmp/thunderhack/assets ]; then cp -a /tmp/thunderhack/assets ./assets; fi
-
       - name: Configure Minecraft 1.21.11 toolchain
         run: |
           sed -i "s/version '1.7-SNAPSHOT'/version '1.14.1'/" build.gradle
@@ -82,14 +60,6 @@ jobs:
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write('\n')
           PY
           chmod +x gradlew
-
-      - name: Commit imported Recode source
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Import original ThunderHack Recode source for 1.21.11" || echo "No source changes"
-          git push
 
       - name: Migrate legacy Minecraft APIs
         run: |
