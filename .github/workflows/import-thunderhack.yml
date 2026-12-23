@@ -1153,20 +1153,8 @@ jobs:
                   s = s.replace('EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, stack)',
                                 'EnchantmentHelper.getLevel(mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), stack)')
               if p.name == 'Trails.java':
-                  s = s.replace('''            switch (mode.getValue()) {
-                  case Stars -> 
-                  case Bloom -> 
-                  case Hearts -> 
-                  default -> {
-                      return;
-                  }
-              }''',
-                                '''            switch (mode.getValue()) {
-                  case Stars, Bloom, Hearts -> RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-                  default -> {
-                      return;
-                  }
-              }''')
+                  s = re.sub(r'switch \(mode\.getValue\(\)\) \{\s*case Stars ->\s*case Bloom ->\s*case Hearts ->\s*default -> \{\s*return;\s*\}\s*\}',
+                             'switch (mode.getValue()) { case Stars, Bloom, Hearts -> RenderSystem.setShader(GameRenderer::getPositionTexProgram); default -> { return; } }', s)
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
