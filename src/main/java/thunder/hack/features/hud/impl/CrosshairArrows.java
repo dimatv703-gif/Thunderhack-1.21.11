@@ -68,7 +68,7 @@ public class CrosshairArrows extends HudElement {
                     case Astolfo -> Render2DEngine.astolfo(false, 1).getRGB();
                 };
 
-                Render2DEngine.drawTracerPointer(context, middleW, middleH - xOffset.getValue(), width.getValue() * 5F,tracerWidth.getValue(), downHeight.getValue(), down.getValue().isEnabled(), glow.getValue(), color);
+                Render2DEngine.drawTracerPointer(Render2DEngine.from2D(context.getMatrices()), middleW, middleH - xOffset.getValue(), width.getValue() * 5F,tracerWidth.getValue(), downHeight.getValue(), down.getValue().isEnabled(), glow.getValue(), color);
 
                 context.getMatrices().translate(middleW, middleH);
                 context.getMatrices().rotate((float) Math.toRadians(-yaw));
