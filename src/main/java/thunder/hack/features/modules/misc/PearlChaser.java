@@ -60,7 +60,7 @@ public class PearlChaser extends Module {
     public void onEntitySpawn(EventEntitySpawn e) {
         if (e.getEntity() instanceof EnderPearlEntity)
             mc.world.getPlayers().stream()
-                    .min(Comparator.comparingDouble((p) -> p.squaredDistanceTo(e.getEntity().getPos())))
+                    .min(Comparator.comparingDouble((p) -> p.squaredDistanceTo(e.getEntity().getEntityPos())))
                     .ifPresent((player) -> {
                         if (player.equals(mc.player))
                             lastOurPearlId = e.getEntity().getId();
@@ -136,8 +136,6 @@ public class PearlChaser extends Module {
             mc.options.backKey.setPressed(false);
             mc.options.leftKey.setPressed(false);
             mc.options.rightKey.setPressed(false);
-            mc.player.input.movementForward = 0;
-            mc.player.input.movementSideways = 0;
             return;
         }
 
