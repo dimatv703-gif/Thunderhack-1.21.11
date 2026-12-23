@@ -66,7 +66,7 @@ public final class Criticals extends Module {
 
     private void critPacket(double yDelta, boolean full) {
         if (!full)
-            sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(new net.minecraft.util.math.Vec3d(mc.player.getX(), mc.player.getY() + yDelta, mc.player.getZ()), false));
+            sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(new net.minecraft.util.math.Vec3d(mc.player.getX(), mc.player.getY() + yDelta, mc.player.getZ()), false, false));
         else
             sendPacket(new PlayerMoveC2SPacket.Full(new net.minecraft.util.math.Vec3d(mc.player.getX(), mc.player.getY() + yDelta, mc.player.getZ()), ((IClientPlayerEntity) mc.player).getLastYaw(), ((IClientPlayerEntity) mc.player).getLastPitch(), false, false));
     }
