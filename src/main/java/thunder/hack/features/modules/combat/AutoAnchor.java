@@ -446,8 +446,6 @@ public final class AutoAnchor extends Module {
             return;
 
         if (ak47.is(AK47.OFF)) {
-            if (mc.player.isSneaking())
-                sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.RELEASE_SHIFT_KEY));
 
             if (mc.world.getBlockState(bhr.getBlockPos()).get(RespawnAnchorBlock.CHARGES) == 0) {
                 sendSequencedPacket(id -> new PlayerInteractBlockC2SPacket(offhand ? Hand.OFF_HAND : Hand.MAIN_HAND, bhr, id));
@@ -507,7 +505,7 @@ public final class AutoAnchor extends Module {
         if (rotate.getValue()) {
             if (instant) {
                 float[] angle = InteractionUtility.calculateAngle(data.bhr().getPos());
-                sendPacket(new PlayerMoveC2SPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), angle[0], angle[1], mc.player.isOnGround()));
+                sendPacket(new PlayerMoveC2SPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), angle[0], angle[1], mc.player.isOnGround(), false));
             } else if (!rotated)
                 return;
         }
