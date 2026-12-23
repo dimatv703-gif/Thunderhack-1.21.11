@@ -1796,6 +1796,16 @@ jobs:
               t = inventory.read_text(encoding="utf-8")
               t = t.replace("return -2;\n\n        int slot", "return -2;\n        }\n\n        int slot")
               inventory.write_text(t, encoding="utf-8")
+          t = inventory.read_text(encoding="utf-8") if inventory.exists() else ""
+          t = t.replace("mainHand.isIn(ItemTags.SWORDS)", "mc.player.getMainHandStack().isIn(ItemTags.SWORDS)")
+          t = t.replace("mainHand.isIn(ItemTags.PICKAXES)", "mc.player.getMainHandStack().isIn(ItemTags.PICKAXES)")
+          if inventory.exists():
+              inventory.write_text(t, encoding="utf-8")
+          particles = Path("src/main/java/thunder/hack/features/hud/impl/Particles.java")
+          if particles.exists():
+              t = particles.read_text(encoding="utf-8")
+              t = t.replace("Render2DEngine.renderTexture(matrices, TextureStorage.star,", "Render2DEngine.renderTexture(matrices, new thunder.hack.gui.font.Texture(TextureStorage.star),")
+              particles.write_text(t, encoding="utf-8")
 
           mixin_file = Path("src/main/resources/thunderhack.mixins.json")
           if mixin_file.exists():
