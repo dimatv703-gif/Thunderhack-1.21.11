@@ -1810,7 +1810,7 @@ jobs:
           mixin_file = Path("src/main/resources/thunderhack.mixins.json")
           if mixin_file.exists():
               config = json.loads(mixin_file.read_text(encoding="utf-8"))
-              config["mixins"] = [name for name in config.get("mixins", []) if name != "accesors.IExplosion"]
+              config["mixins"] = [name for name in config.get("mixins", []) if name not in ("accesors.IExplosion", "accesors.ISPacketPlayerPosLook")]
               mixin_file.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
           PY
 
@@ -1886,7 +1886,7 @@ jobs:
           mixin_file = Path("src/main/resources/thunderhack.mixins.json")
           if mixin_file.exists():
               config = json.loads(mixin_file.read_text(encoding="utf-8"))
-              config["mixins"] = [name for name in config.get("mixins", []) if name != "accesors.IExplosion"]
+              config["mixins"] = [name for name in config.get("mixins", []) if name not in ("accesors.IExplosion", "accesors.ISPacketPlayerPosLook")]
               mixin_file.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
           PY
 
