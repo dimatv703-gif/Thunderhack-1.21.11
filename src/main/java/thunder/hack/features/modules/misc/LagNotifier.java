@@ -1,6 +1,6 @@
 package thunder.hack.features.modules.misc;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
