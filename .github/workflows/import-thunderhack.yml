@@ -734,7 +734,6 @@ jobs:
                   if 'import net.minecraft.entity.EquipmentSlot;' not in s:
                       s = s.replace('import net.minecraft.', 'import net.minecraft.entity.EquipmentSlot;\nimport net.minecraft.', 1)
               if p.name == 'PlaceModule.java':
-              if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
