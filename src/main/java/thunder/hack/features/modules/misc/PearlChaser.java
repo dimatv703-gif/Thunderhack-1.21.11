@@ -96,7 +96,7 @@ public class PearlChaser extends Module {
             if (ent.getId() == lastPearlId || ent.getId() == lastOurPearlId) continue;
             mc.world.getPlayers().stream()
                     .filter(e -> targets.containsKey(e) || !onlyTarget.getValue())
-                    .min(Comparator.comparingDouble((p) -> p.squaredDistanceTo(ent.getPos())))
+                    .min(Comparator.comparingDouble((p) -> p.squaredDistanceTo(ent.getEntityPos())))
                     .ifPresent((player) -> {
                         if (!player.equals(mc.player)) {
                             targetBlock = calcTrajectory(ent);
