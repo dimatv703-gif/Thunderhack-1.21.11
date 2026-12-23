@@ -1291,6 +1291,22 @@ jobs:
                   s = s.replace('RenderSystem.setShaderTexture(0, texture);', '')
               if p.name == 'Trails.java':
                   s = s.replace('case Stars, Bloom, Hearts -> ;', 'case Stars, Bloom, Hearts -> { }')
+              # Migrate any remaining legacy Screen input overrides across the imported source.
+              s = re.sub(r'public boolean mouseClicked\(double mouseX, double mouseY, int (\w+)\) \{',
+                         lambda m: 'public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {\n        double mouseX = click.x();\n        double mouseY = click.y();\n        int ' + m.group(1) + ' = click.button();', s)
+              s = re.sub(r'public boolean mouseReleased\(double mouseX, double mouseY, int (\w+)\) \{',
+                         lambda m: 'public boolean mouseReleased(net.minecraft.client.gui.Click click) {\n        double mouseX = click.x();\n        double mouseY = click.y();\n        int ' + m.group(1) + ' = click.button();', s)
+              s = re.sub(r'public boolean mouseDragged\(double mouseX, double mouseY, int (\w+), double deltaX, double deltaY\) \{',
+                         lambda m: 'public boolean mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY) {\n        double mouseX = click.x();\n        double mouseY = click.y();\n        int ' + m.group(1) + ' = click.button();', s)
+              s = re.sub(r'public boolean keyPressed\(int keyCode, int scanCode, int modifiers\) \{',
+                         'public boolean keyPressed(net.minecraft.client.input.KeyInput input) {\n        int keyCode = input.key();\n        int scanCode = input.scancode();\n        int modifiers = input.modifiers();', s)
+              s = re.sub(r'public boolean keyReleased\(int keyCode, int scanCode, int modifiers\) \{',
+                         'public boolean keyReleased(net.minecraft.client.input.KeyInput input) {\n        int keyCode = input.key();\n        int scanCode = input.scancode();\n        int modifiers = input.modifiers();', s)
+              s = re.sub(r'super\.mouseClicked\(mouseX,\s*mouseY,\s*\w+\)', 'super.mouseClicked(click, doubled)', s)
+              s = re.sub(r'super\.mouseReleased\(mouseX,\s*mouseY,\s*\w+\)', 'super.mouseReleased(click)', s)
+              s = re.sub(r'super\.mouseDragged\(mouseX,\s*mouseY,\s*\w+,\s*deltaX,\s*deltaY\)', 'super.mouseDragged(click, deltaX, deltaY)', s)
+              s = re.sub(r'super\.keyPressed\(keyCode,\s*scanCode,\s*modifiers\)', 'super.keyPressed(input)', s)
+              s = re.sub(r'super\.keyReleased\(keyCode,\s*scanCode,\s*modifiers\)', 'super.keyReleased(input)', s)
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
