@@ -1961,6 +1961,16 @@ jobs:
               return src
 
           root = Path("src/main/java/thunder/hack/injection")
+          p = root / "MixinDynamic.java"
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              t = t.replace("lastFrameDuration", "dynamicDeltaTicks")
+              t = t.replace("tickDelta", "tickProgress")
+              t = t.replace("prevTimeMillis", "lastTimeMillis")
+              t = t.replace('method = "Lnet/minecraft/client/render/RenderTickCounter$Dynamic;beginRenderTick(J)I"',
+                            'method = "beginRenderTick(J)I"')
+              p.write_text(t, encoding="utf-8")
+
           p = root / "MixinGameRenderer.java"
           if p.exists():
               t = p.read_text(encoding="utf-8")
@@ -2038,7 +2048,7 @@ jobs:
           if mixin_file.exists():
               config = json.loads(mixin_file.read_text(encoding="utf-8"))
               disabled_client = {
-                  "MixinDynamic", "MixinEndCrystalEntityRenderer", "MixinMobSpawnerBlockEntityRenderer",
+                  "MixinEndCrystalEntityRenderer", "MixinMobSpawnerBlockEntityRenderer",
                   "MixinLightmapTextureManager", "MixinSignBlockEntityRenderer",
                   "accesors.ShaderProgramAccessor", "accesors.IDrawContextAccessor", "accesors.IGameRenderer", "MixinDrawContext"
               }
