@@ -184,7 +184,7 @@ public final class AutoAnchor extends Module {
         if (mc.player == null || mc.world == null) return;
 
         long currentTime = System.currentTimeMillis();
-        final List<PlaceData> blocks = getPossibleBlocks(target, mc.player.getPos(), placeRange.getValue());
+        final List<PlaceData> blocks = getPossibleBlocks(target, mc.player.getEntityPos(), placeRange.getValue());
         calcPosition(blocks);
         getAnchorToExplode(blocks);
         calcTime = System.currentTimeMillis() - currentTime;
@@ -639,7 +639,7 @@ public final class AutoAnchor extends Module {
         boolean override = target.getHealth() + target.getAbsorptionAmount() <= facePlaceHp.getValue();
 
         if (armorBreaker.getValue().isEnabled())
-            for (ItemStack armor : target.getArmorItems())
+            for (ItemStack armor : getArmorItems(target))
                 if (armor != null && !armor.getItem().equals(Items.AIR) && ((armor.getMaxDamage() - armor.getDamage()) / (float) armor.getMaxDamage()) * 100 < armorScale.getValue()) {
                     override = true;
                     break;
@@ -683,7 +683,7 @@ public final class AutoAnchor extends Module {
         if (mc.player == null || mc.world == null)
             return null;
 
-        if (target != null && target.getPos().squaredDistanceTo(bp.toCenterPos()) > 144)
+        if (target != null && target.getEntityPos().squaredDistanceTo(bp.toCenterPos()) > 144)
             return null;
 
         BlockState state = mc.world.getBlockState(bp);
@@ -910,4 +910,8 @@ public final class AutoAnchor extends Module {
     public enum AK47 {
         OFF, ON, SEMI
     }
+    private static List<ItemStack> getArmorItems(PlayerEntity player) {
+        return List.of(player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD), player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), player.getEquippedStack(net.minecraft.entity.EquipmentSlot.LEGS), player.getEquippedStack(net.minecraft.entity.EquipmentSlot.FEET));
+    }
+
 }
