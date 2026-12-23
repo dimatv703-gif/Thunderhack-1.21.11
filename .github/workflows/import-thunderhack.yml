@@ -1147,6 +1147,11 @@ jobs:
               if p.name == 'Blink.java':
                   s = s.replace('mc.player.getRecipeBook(), mc.player.lastSprinting, mc.player.isSneaking())',
                                 'mc.player.getRecipeBook(), mc.player.input)')
+              if p.name == 'AutoTool.java':
+                  s = s.replace('EnchantmentHelper.getLevel(Enchantments.EFFICIENCY, stack)',
+                                'EnchantmentHelper.getLevel(mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), stack)')
+                  s = s.replace('EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, stack)',
+                                'EnchantmentHelper.getLevel(mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), stack)')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
