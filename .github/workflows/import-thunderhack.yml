@@ -30,9 +30,9 @@
               s = s.replace('net.minecraft.client.gui.screen.DownloadingTerrainScreen', 'net.minecraft.client.gui.screen.LevelLoadingScreen')
               s = s.replace('DownloadingTerrainScreen', 'LevelLoadingScreen')
               if 'DataComponentTypes.EQUIPPABLE' in s and 'import net.minecraft.component.DataComponentTypes;' not in s:
-                  s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\\nimport net.minecraft.', 1)
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.component.DataComponentTypes;\nimport net.minecraft.', 1)
               if 'ItemTags.' in s and 'import net.minecraft.registry.tag.ItemTags;' not in s:
-                  s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\\nimport net.minecraft.', 1)
+                  s = s.replace('import net.minecraft.', 'import net.minecraft.registry.tag.ItemTags;\nimport net.minecraft.', 1)
               if s != original:
                   p.write_text(s, encoding='utf-8')
           PY
