@@ -12,6 +12,20 @@ java {
 base {
 	archivesName = project.archives_base_name
 }
+sourceSets {
+    main {
+        java {
+            exclude 'thunder/hack/utility/render/shaders/satin/**'
+            exclude 'thunder/hack/injection/JsonEffectGlShaderMixin.java'
+            exclude 'thunder/hack/injection/MixinCoreShader.java'
+            exclude 'thunder/hack/injection/MixinShaderEffect.java'
+            exclude 'thunder/hack/injection/accesors/AccessiblePassesShaderEffect.java'
+            exclude 'thunder/hack/injection/accesors/IPostProcessShader.java'
+            exclude 'thunder/hack/injection/accesors/IRenderPhaseMixin.java'
+        }
+    }
+}
+
 version = project.mod_version
 group = project.maven_group
 
