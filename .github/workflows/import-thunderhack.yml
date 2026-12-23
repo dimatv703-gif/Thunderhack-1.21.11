@@ -1326,6 +1326,72 @@ jobs:
               if p.name == 'Trails.java':
                   s = s.replace('net.minecraft.client.render.RenderLayer.getEntityTranslucent(particleTexture).draw(bufferBuilder.end());',
                                 'thunder.hack.injection.accesors.IRenderLayerFactory.thunderhack$of("th_particles", net.minecraft.client.render.RenderSetup.builder(net.minecraft.client.gl.RenderPipelines.POSITION_TEX_COLOR_CELESTIAL).texture("Sampler0", particleTexture).build()).draw(bufferBuilder.end());')
+              if 'extends Screen' not in s:
+                  s = s.replace('super.mouseClicked(click, doubled);', 'super.mouseClicked(mouseX, mouseY, button);')
+                  s = s.replace('super.mouseReleased(click);', 'super.mouseReleased(mouseX, mouseY, button);')
+              s = s.replace('MatrixStack matrixStack = context.getMatrices();', 'MatrixStack matrixStack = Render2DEngine.from2D(context.getMatrices());')
+              s = s.replace('MatrixStack matrices = context.getMatrices();', 'MatrixStack matrices = Render2DEngine.from2D(context.getMatrices());')
+              s = s.replace('Render2DEngine.renderGradientTextureInternal(b, context.getMatrices(),', 'Render2DEngine.renderGradientTextureInternal(b, Render2DEngine.from2D(context.getMatrices()),')
+              s = s.replace('TargetHud.sizeAnimation(context.getMatrices(),', 'TargetHud.sizeAnimation(Render2DEngine.from2D(context.getMatrices()),')
+              s = s.replace('context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(gearAnimation.getValue()));', 'context.getMatrices().rotate((float) Math.toRadians(gearAnimation.getValue()));')
+              s = s.replace('context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) Render2DEngine.interpolate(mc.player.age - 1, mc.player.age, Render3DEngine.getTickDelta()) * -4f));', 'context.getMatrices().rotate((float) Math.toRadians((float) Render2DEngine.interpolate(mc.player.age - 1, mc.player.age, Render3DEngine.getTickDelta()) * -4f));')
+              if p.name == 'AbstractCategory.java':
+                  s = s.replace('protected int lastX, lastY;', 'protected float lastX, lastY;')
+              if p.name == 'AbstractElement.java':
+                  s = s.replace('MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_DELETE', 'MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_DELETE')
+              if p.name in ('ModeElement.java', 'ParentElement.java', 'BooleanParentElement.java'):
+                  s = s.replace('context.drawTexture(TextureStorage.guiArrow, 0, 0, 0, 0, 6, 6, 6, 6);', 'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.guiArrow, 0, 0, 0f, 0f, 6, 6, 6, 6);')
+              if p.name == 'Category.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, ICON);', '')
+                  s = s.replace('BufferRenderer.drawWithGlobalProgram(b.end());', 'thunder.hack.utility.render.ThunderRenderLayers.guiTextured(ICON).draw(b.end());')
+              if p.name == 'ModuleButton.java':
+                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.Gear);', '')
+                  s = s.replace('Render2DEngine.renderGradientTexture(Render2DEngine.from2D(context.getMatrices()), px - gScale / 2f,', 'Render2DEngine.renderGradientTexture(Render2DEngine.from2D(context.getMatrices()), TextureStorage.Gear, px - gScale / 2f,')
+              if p.name == 'ClickGUI.java':
+                  s = s.replace('applyBlur(delta);', 'applyBlur(context);')
+                  s = s.replace('RenderSystem.setShaderTexture(0, image.file);', '')
+                  s = s.replace('public boolean charTyped(char key, int modifier)', 'public boolean charTyped(net.minecraft.client.input.CharInput input)')
+                  s = s.replace('windows.forEach(w -> w.charTyped(key, modifier));', 'windows.forEach(w -> w.charTyped((char) input.codepoint(), input.modifiers()));')
+              if p.name == 'WindowsScreen.java':
+                  s = s.replace('public boolean charTyped(char key, int keyCode)', 'public boolean charTyped(net.minecraft.client.input.CharInput input)')
+                  s = s.replace('windows.stream().filter(WindowBase::isVisible).forEach(w -> w.charTyped(key, keyCode));', 'windows.stream().filter(WindowBase::isVisible).forEach(w -> w.charTyped((char) input.codepoint(), input.modifiers()));')
+                  s = s.replace('super.charTyped(key, keyCode)', 'super.charTyped(input)')
+              if p.name == 'MixinInGameHud.java':
+                  s = s.replace('tickCounter.getTickDelta(true)', 'tickCounter.getTickProgress(true)')
+                  s = s.replace('Hotbar.renderXpBar(x, context.getMatrices())', 'Hotbar.renderXpBar(x, Render2DEngine.from2D(context.getMatrices()))')
+              if p.name == 'MixinBlockItem.java':
+                  s = s.replace('context.getWorld().isClient', 'context.getWorld().isClient()')
+              if p.name == 'MixinOtherClientPlayerEntity.java':
+                  s = s.replace('new Vec3d(serverX, serverY, serverZ)', 'new Vec3d(getX(), getY(), getZ())')
+              if p.name == 'MixinParticleManager.java':
+                  s = s.replace('ElderGuardianAppearanceParticle', 'ElderGuardianParticle')
+              if p.name == 'MixinAbstractBlock.java':
+                  s = s.replace('mc.world.getRegistryManager().get(EFFICIENCY.getRegistryRef()).getEntry(EFFICIENCY).get()', 'mc.world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getOrThrow(EFFICIENCY)')
+              if p.name == 'MixinPlayerListEntry.java':
+                  s = s.replace('new SkinTextures(prev.texture(), prev.textureUrl(), customCapeTexture, customCapeTexture, prev.model(), prev.secure())', 'new SkinTextures(prev.body(), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), new net.minecraft.util.AssetInfo.TextureAssetInfo(customCapeTexture), prev.model(), prev.secure())')
+              if p.name == 'PopChams.java':
+                  s = s.replace('mc.getTextureManager().getTexture(texture).getGlTexture().bind(0);', '')
+              if p.name == 'AutoTool.java':
+                  s = s.replace('Enchantments.SILK_TOUCH.getKey()', 'Enchantments.SILK_TOUCH')
+              if p.name == 'Burrow.java':
+                  s = s.replace('((ExplosionS2CPacket) event.getPacket()).getPlayerVelocityY()', '((ExplosionS2CPacket) event.getPacket()).playerKnockback().map(v -> v.y).orElse(0.0)')
+              if p.name == 'Aura.java':
+                  s = s.replace('e.getEquippedItems()', 'java.util.List.of(e.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD), e.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), e.getEquippedStack(net.minecraft.entity.EquipmentSlot.LEGS), e.getEquippedStack(net.minecraft.entity.EquipmentSlot.FEET))')
+              if p.name == 'FriendComponent.java':
+                  s = s.replace('image.getColor(x, y)', 'image.getColorArgb(x, y)')
+                  s = s.replace('imgNew.setColor(x, y, image.getColorArgb(x, y));', 'imgNew.setColorArgb(x, y, image.getColorArgb(x, y));')
+              if p.name == 'CreditsScreen.java':
+                  s = s.replace('image.getColor(x, y)', 'image.getColorArgb(x, y)')
+                  s = s.replace('imgNew.setColor(x, y,', 'imgNew.setColorArgb(x, y,')
+                  s = s.replace('new NativeImageBackedTexture(parseAvatar(pic))', 'new NativeImageBackedTexture(() -> "credits-avatar", parseAvatar(pic))')
+                  s = s.replace('return MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("th-contributors-" + (int) MathUtility.random(0, 1000000), nIBT);', 'Identifier id = Identifier.of("thunderhack", "contributors/" + (int) MathUtility.random(0, 1000000));\n                MinecraftClient.getInstance().getTextureManager().registerTexture(id, nIBT);\n                return id;')
+              if p.name == 'GlyphMap.java':
+                  s = s.replace('new NativeImageBackedTexture(image)', 'new NativeImageBackedTexture(() -> i.toString(), image)')
+                  s = s.replace('RenderSystem.recordRenderCall(() -> MinecraftClient.getInstance().getTextureManager().registerTexture(i, tex));', 'MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().getTextureManager().registerTexture(i, tex));')
+              if p.name == 'ThunderUtility.java':
+                  s = s.replace('return mc.getTextureManager().registerDynamicTexture("th-" + name + "-" + (int) MathUtility.random(0, 1000), new NativeImageBackedTexture(NativeImage.read(new FileInputStream(IMAGES_FOLDER + "/" + name + ".png"))));', 'Identifier id = Identifier.of("thunderhack", "dynamic/" + name + "-" + (int) MathUtility.random(0, 1000));\n            mc.getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> id.toString(), NativeImage.read(new FileInputStream(IMAGES_FOLDER + "/" + name + ".png"))));\n            return id;')
+              if p.name == 'OptifineCapes.java':
+                  s = s.replace('new NativeImageBackedTexture(parseCape(cape))', 'new NativeImageBackedTexture(() -> "optifine-cape", parseCape(cape))')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
