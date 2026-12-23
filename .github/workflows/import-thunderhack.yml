@@ -2378,6 +2378,85 @@ jobs:
           p.write_text(s, encoding='utf-8')
           PY
 
+      - name: Fix 1.21.11 block and player rotation mixins
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('src/main/java')
+          p = root / 'thunder/hack/injection/MixinBlock.java'
+          p.write_text("""package thunder.hack.injection;
+
+          import net.minecraft.block.Block;
+          import net.minecraft.block.BlockState;
+          import net.minecraft.block.Blocks;
+          import net.minecraft.block.FireBlock;
+          import net.minecraft.util.math.Direction;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.injection.At;
+          import org.spongepowered.asm.mixin.injection.Inject;
+          import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+          import thunder.hack.core.manager.client.ModuleManager;
+          import thunder.hack.features.modules.render.XRay;
+          import static thunder.hack.core.manager.IManager.mc;
+
+          @Mixin(Block.class)
+          public abstract class MixinBlock {
+              @Inject(method = "shouldDrawSide", at = @At("HEAD"), cancellable = true)
+              private static void shouldDrawSideHook(BlockState state, BlockState otherState, Direction side, CallbackInfoReturnable<Boolean> cir) {
+                  if (ModuleManager.xray.isEnabled() && ModuleManager.xray.wallHack.getValue())
+                      cir.setReturnValue(XRay.isCheckableOre(state.getBlock()));
+                  if (ModuleManager.autoAnchor.isEnabled() && state.getBlock() instanceof FireBlock)
+                      cir.setReturnValue(false);
+              }
+
+              @Inject(method = "getVelocityMultiplier", at = @At("HEAD"), cancellable = true)
+              public void getVelocityMultiplierHook(CallbackInfoReturnable<Float> cir) {
+                  if (ModuleManager.noSlow.isEnabled()) {
+                      if (ModuleManager.noSlow.soulSand.getValue() && (Object) this == Blocks.SOUL_SAND)
+                          cir.setReturnValue(Blocks.DIRT.getVelocityMultiplier());
+                      if (ModuleManager.noSlow.honey.getValue() && (Object) this == Blocks.HONEY_BLOCK)
+                          cir.setReturnValue(Blocks.DIRT.getVelocityMultiplier());
+                  }
+              }
+
+              @Inject(method = "getSlipperiness", at = @At("HEAD"), cancellable = true)
+              public void getSlipperinessHook(CallbackInfoReturnable<Float> cir) {
+                  if (ModuleManager.noSlow.isEnabled()) {
+                      if (ModuleManager.noSlow.slime.getValue() && (Object) this == Blocks.SLIME_BLOCK)
+                          cir.setReturnValue(Blocks.DIRT.getSlipperiness());
+                      if (ModuleManager.noSlow.ice.getValue() && ((Object) this == Blocks.ICE || (Object) this == Blocks.PACKED_ICE || (Object) this == Blocks.BLUE_ICE || (Object) this == Blocks.FROSTED_ICE) && !mc.options.jumpKey.isPressed())
+                          cir.setReturnValue(Blocks.DIRT.getSlipperiness());
+                  }
+              }
+          }
+          """, encoding='utf-8')
+
+          p = root / 'thunder/hack/injection/accesors/IClientPlayerEntity.java'
+          t = p.read_text(encoding='utf-8')
+          t = re.sub(r'\n\s*@Accessor\(value = "lastYaw"\).*?void setLastPitch\(float pitch\);\n', '\n', t, flags=re.S)
+          p.write_text(t, encoding='utf-8')
+
+          p = root / 'thunder/hack/injection/accesors/IEntity.java'
+          t = p.read_text(encoding='utf-8')
+          if 'float getLastYaw();' not in t:
+              t = t.replace('    @Mutable\n    @Accessor("pos")',
+                            '    @Accessor("lastYaw")\n    float getLastYaw();\n\n    @Accessor("lastPitch")\n    float getLastPitch();\n\n    @Mutable\n    @Accessor("lastYaw")\n    void setLastYaw(float yaw);\n\n    @Mutable\n    @Accessor("pos")')
+          p.write_text(t, encoding='utf-8')
+
+          for p in root.rglob('*.java'):
+              t = p.read_text(encoding='utf-8')
+              original = t
+              t = re.sub(r'\(\(IClientPlayerEntity\)\s*([A-Za-z0-9_().]+)\)\.(getLastYaw|getLastPitch|setLastYaw)', r'((IEntity) \1).\2', t)
+              if t != original:
+                  if 'import thunder.hack.injection.accesors.IEntity;' not in t:
+                      t = t.replace('import thunder.hack.injection.accesors.IClientPlayerEntity;',
+                                    'import thunder.hack.injection.accesors.IClientPlayerEntity;\nimport thunder.hack.injection.accesors.IEntity;')
+                      if 'import thunder.hack.injection.accesors.IEntity;' not in t:
+                          t = t.replace('import net.minecraft.', 'import thunder.hack.injection.accesors.IEntity;\nimport net.minecraft.', 1)
+                  p.write_text(t, encoding='utf-8')
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
