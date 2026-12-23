@@ -526,7 +526,7 @@ jobs:
 
           @Mixin(EntityVelocityUpdateS2CPacket.class)
           public interface ISPacketEntityVelocity {
-              @Accessor("velocity") Vec3d getVelocity();
+              @Accessor("velocity") Vec3d getPacketVelocity();
               @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);
           }
           '''
@@ -737,8 +737,8 @@ jobs:
               s = s.replace('mc.player.networkHandler.mc.options.sneakKey', 'mc.options.sneakKey')
               # Compatibility defaults for old modules using mutable packet accessors.
               if p.name == 'ISPacketEntityVelocity.java':
-                  s = s.replace('    @Accessor("velocity") Vec3d getVelocity();\n    @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);',
-                                '    @Accessor("velocity") Vec3d getVelocity();\n    @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);\n    default void setMotionX(int x) { Vec3d v = getVelocity(); setVelocity(new Vec3d(x, v.y, v.z)); }\n    default void setMotionY(int y) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, y, v.z)); }\n    default void setMotionZ(int z) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, v.y, z)); }')
+                  s = s.replace('    @Accessor("velocity") Vec3d getPacketVelocity();\n    @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);',
+                                '    @Accessor("velocity") Vec3d getPacketVelocity();\n    @Mutable @Accessor("velocity") void setVelocity(Vec3d velocity);\n    default void setMotionX(int x) { Vec3d v = getVelocity(); setVelocity(new Vec3d(x, v.y, v.z)); }\n    default void setMotionY(int y) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, y, v.z)); }\n    default void setMotionZ(int z) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, v.y, z)); }')
               if p.name == 'IPlayerPositionLookS2CPacket.java':
                   s = s.replace('@Accessor("change") EntityPosition getChange();\n    @Mutable @Accessor("change") void setChange(EntityPosition change);',
                                 '@Accessor("change") EntityPosition getChange();\n    @Mutable @Accessor("change") void setChange(EntityPosition change);\n    default void setYaw(float yaw) { setChange(getChange().withRotation(yaw, getChange().pitch())); }\n    default void setPitch(float pitch) { setChange(getChange().withRotation(getChange().yaw(), pitch)); }')
@@ -1758,7 +1758,7 @@ jobs:
               "import org.spongepowered.asm.mixin.gen.Accessor;\n\n"
               "@Mixin(EntityVelocityUpdateS2CPacket.class)\n"
               "public interface ISPacketEntityVelocity {\n"
-              " @Accessor(\"velocity\") Vec3d getVelocity();\n"
+              " @Accessor(\"velocity\") Vec3d getPacketVelocity();\n"
               " @Mutable @Accessor(\"velocity\") void setVelocity(Vec3d velocity);\n"
               " default void setMotionX(double x) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(x,v.y,v.z)); }\n"
               " default void setMotionY(double y) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(v.x,y,v.z)); }\n"
@@ -1849,7 +1849,7 @@ jobs:
               "import org.spongepowered.asm.mixin.gen.Accessor;\n\n"
               "@Mixin(EntityVelocityUpdateS2CPacket.class)\n"
               "public interface ISPacketEntityVelocity {\n"
-              " @Accessor(\"velocity\") Vec3d getVelocity();\n"
+              " @Accessor(\"velocity\") Vec3d getPacketVelocity();\n"
               " @Mutable @Accessor(\"velocity\") void setVelocity(Vec3d velocity);\n"
               " default void setMotionX(double x) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(x,v.y,v.z)); }\n"
               " default void setMotionY(double y) { Vec3d v=getPacketVelocity(); setVelocity(new Vec3d(v.x,y,v.z)); }\n"
