@@ -1723,6 +1723,82 @@ public final class MSAAFramebuffer {
                   p.write_text(s, encoding='utf-8')
           PY
 
+      - name: Migrate packet record accessors
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+
+          Path("src/main/java/thunder/hack/injection/accesors/IExplosionS2CPacket.java").write_text(
+              "package thunder.hack.injection.accesors;\n\n"
+              "import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;\n"
+              "import net.minecraft.util.math.Vec3d;\n"
+              "import java.util.Optional;\n"
+              "import org.spongepowered.asm.mixin.Mixin;\n"
+              "import org.spongepowered.asm.mixin.Mutable;\n"
+              "import org.spongepowered.asm.mixin.gen.Accessor;\n\n"
+              "@Mixin(ExplosionS2CPacket.class)\n"
+              "public interface IExplosionS2CPacket {\n"
+              " @Accessor(\"playerKnockback\") Optional<Vec3d> getPlayerKnockback();\n"
+              " @Mutable @Accessor(\"playerKnockback\") void setPlayerKnockback(Optional<Vec3d> velocity);\n"
+              " default void setMotionX(double x) { Vec3d v=getPlayerKnockback().orElse(Vec3d.ZERO); setPlayerKnockback(Optional.of(new Vec3d(x,v.y,v.z))); }\n"
+              " default void setMotionY(double y) { Vec3d v=getPlayerKnockback().orElse(Vec3d.ZERO); setPlayerKnockback(Optional.of(new Vec3d(v.x,y,v.z))); }\n"
+              " default void setMotionZ(double z) { Vec3d v=getPlayerKnockback().orElse(Vec3d.ZERO); setPlayerKnockback(Optional.of(new Vec3d(v.x,v.y,z))); }\n"
+              " default double getMotionX() { return getPlayerKnockback().map(v -> v.x).orElse(0.0); }\n"
+              " default double getMotionY() { return getPlayerKnockback().map(v -> v.y).orElse(0.0); }\n"
+              " default double getMotionZ() { return getPlayerKnockback().map(v -> v.z).orElse(0.0); }\n"
+              "}\n", encoding="utf-8")
+
+          Path("src/main/java/thunder/hack/injection/accesors/ISPacketEntityVelocity.java").write_text(
+              "package thunder.hack.injection.accesors;\n\n"
+              "import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;\n"
+              "import net.minecraft.util.math.Vec3d;\n"
+              "import org.spongepowered.asm.mixin.Mixin;\n"
+              "import org.spongepowered.asm.mixin.Mutable;\n"
+              "import org.spongepowered.asm.mixin.gen.Accessor;\n\n"
+              "@Mixin(EntityVelocityUpdateS2CPacket.class)\n"
+              "public interface ISPacketEntityVelocity {\n"
+              " @Accessor(\"velocity\") Vec3d getVelocity();\n"
+              " @Mutable @Accessor(\"velocity\") void setVelocity(Vec3d velocity);\n"
+              " default void setMotionX(double x) { Vec3d v=getVelocity(); setVelocity(new Vec3d(x,v.y,v.z)); }\n"
+              " default void setMotionY(double y) { Vec3d v=getVelocity(); setVelocity(new Vec3d(v.x,y,v.z)); }\n"
+              " default void setMotionZ(double z) { Vec3d v=getVelocity(); setVelocity(new Vec3d(v.x,v.y,z)); }\n"
+              "}\n", encoding="utf-8")
+
+          for name in ("IPlayerPositionLookS2CPacket", "ISPacketPlayerPosLook"):
+              Path(f"src/main/java/thunder/hack/injection/accesors/{name}.java").write_text(
+                  "package thunder.hack.injection.accesors;\n\n"
+                  "import net.minecraft.entity.EntityPosition;\n"
+                  "import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;\n"
+                  "import org.spongepowered.asm.mixin.Mixin;\n"
+                  "import org.spongepowered.asm.mixin.Mutable;\n"
+                  "import org.spongepowered.asm.mixin.gen.Accessor;\n\n"
+                  "@Mixin(PlayerPositionLookS2CPacket.class)\n"
+                  f"public interface {name} {{\n"
+                  " @Accessor(\"change\") EntityPosition getChange();\n"
+                  " @Mutable @Accessor(\"change\") void setChange(EntityPosition change);\n"
+                  " default void setYaw(float yaw) { EntityPosition p=getChange(); setChange(p.withRotation(yaw,p.pitch())); }\n"
+                  " default void setPitch(float pitch) { EntityPosition p=getChange(); setChange(p.withRotation(p.yaw(),pitch)); }\n"
+                  "}\n", encoding="utf-8")
+
+          velocity = Path("src/main/java/thunder/hack/features/modules/movement/Velocity.java")
+          if velocity.exists():
+              t = velocity.read_text(encoding="utf-8")
+              t = t.replace("((int) (pac.getVelocity().x * -0.1))", "(pac.getVelocity().x * -0.1)")
+              t = t.replace("((int) (pac.getVelocity().z * -0.1))", "(pac.getVelocity().z * -0.1)")
+              t = t.replace("(int) (motion[0])", "motion[0]").replace("(int) (motion[1])", "motion[1]")
+              t = t.replace("(int) ((float) pac.getVelocity().x * horizontal.getValue() / 100f)", "(pac.getVelocity().x * horizontal.getValue() / 100f)")
+              t = t.replace("(int) ((float) pac.getVelocity().y * vertical.getValue() / 100f)", "(pac.getVelocity().y * vertical.getValue() / 100f)")
+              t = t.replace("(int) ((float) pac.getVelocity().z * horizontal.getValue() / 100f)", "(pac.getVelocity().z * horizontal.getValue() / 100f)")
+              velocity.write_text(t, encoding="utf-8")
+
+          mixin_file = Path("src/main/resources/thunderhack.mixins.json")
+          if mixin_file.exists():
+              config = json.loads(mixin_file.read_text(encoding="utf-8"))
+              config["mixins"] = [name for name in config.get("mixins", []) if name != "accesors.IExplosion"]
+              mixin_file.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -3490,62 +3566,4 @@ jobs:
         if: steps.build.outcome == 'failure'
         run: |
           echo "Gradle build failed. See the uploaded build.log artifact for compiler diagnostics."
-          exit 1              if p.name == 'IExplosionS2CPacket.java':
-                  s = "package thunder.hack.injection.accesors;\n\n" + \
-                      "import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;\n" + \
-                      "import net.minecraft.util.math.Vec3d;\n" + \
-                      "import java.util.Optional;\n" + \
-                      "import org.spongepowered.asm.mixin.Mixin;\n" + \
-                      "import org.spongepowered.asm.mixin.Mutable;\n" + \
-                      "import org.spongepowered.asm.mixin.gen.Accessor;\n\n" + \
-                      "@Mixin(ExplosionS2CPacket.class)\n" + \
-                      "public interface IExplosionS2CPacket {\n" + \
-                      "    @Accessor(\"playerKnockback\") Optional<Vec3d> getPlayerKnockback();\n" + \
-                      "    @Mutable @Accessor(\"playerKnockback\") void setPlayerKnockback(Optional<Vec3d> velocity);\n" + \
-                      "    default void setMotionX(double x) { Vec3d v = getPlayerKnockback().orElse(Vec3d.ZERO); setPlayerKnockback(Optional.of(new Vec3d(x, v.y, v.z))); }\n" + \
-                      "    default void setMotionY(double y) { Vec3d v = getPlayerKnockback().orElse(Vec3d.ZERO); setPlayerKnockback(Optional.of(new Vec3d(v.x, y, v.z))); }\n" + \
-                      "    default void setMotionZ(double z) { Vec3d v = getPlayerKnockback().orElse(Vec3d.ZERO); setPlayerKnockback(Optional.of(new Vec3d(v.x, v.y, z))); }\n" + \
-                      "    default double getMotionX() { return getPlayerKnockback().map(v -> v.x).orElse(0.0); }\n" + \
-                      "    default double getMotionY() { return getPlayerKnockback().map(v -> v.y).orElse(0.0); }\n" + \
-                      "    default double getMotionZ() { return getPlayerKnockback().map(v -> v.z).orElse(0.0); }\n" + \
-                      "}\n"
-              if p.name == 'ISPacketEntityVelocity.java':
-                  s = "package thunder.hack.injection.accesors;\n\n" + \
-                      "import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;\n" + \
-                      "import net.minecraft.util.math.Vec3d;\n" + \
-                      "import org.spongepowered.asm.mixin.Mixin;\n" + \
-                      "import org.spongepowered.asm.mixin.Mutable;\n" + \
-                      "import org.spongepowered.asm.mixin.gen.Accessor;\n\n" + \
-                      "@Mixin(EntityVelocityUpdateS2CPacket.class)\n" + \
-                      "public interface ISPacketEntityVelocity {\n" + \
-                      "    @Accessor(\"velocity\") Vec3d getVelocity();\n" + \
-                      "    @Mutable @Accessor(\"velocity\") void setVelocity(Vec3d velocity);\n" + \
-                      "    default void setMotionX(double x) { Vec3d v = getVelocity(); setVelocity(new Vec3d(x, v.y, v.z)); }\n" + \
-                      "    default void setMotionY(double y) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, y, v.z)); }\n" + \
-                      "    default void setMotionZ(double z) { Vec3d v = getVelocity(); setVelocity(new Vec3d(v.x, v.y, z)); }\n" + \
-                      "}\n"
-              if p.name in ('IPlayerPositionLookS2CPacket.java', 'ISPacketPlayerPosLook.java'):
-                  iface = p.stem
-                  s = "package thunder.hack.injection.accesors;\n\n" + \
-                      "import net.minecraft.entity.EntityPosition;\n" + \
-                      "import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;\n" + \
-                      "import org.spongepowered.asm.mixin.Mixin;\n" + \
-                      "import org.spongepowered.asm.mixin.Mutable;\n" + \
-                      "import org.spongepowered.asm.mixin.gen.Accessor;\n\n" + \
-                      "@Mixin(PlayerPositionLookS2CPacket.class)\n" + \
-                      "public interface " + iface + " {\n" + \
-                      "    @Accessor(\"change\") EntityPosition getChange();\n" + \
-                      "    @Mutable @Accessor(\"change\") void setChange(EntityPosition change);\n" + \
-                      "    default void setYaw(float yaw) { EntityPosition p = getChange(); setChange(p.withRotation(yaw, p.pitch())); }\n" + \
-                      "    default void setPitch(float pitch) { EntityPosition p = getChange(); setChange(p.withRotation(p.yaw(), pitch)); }\n" + \
-                      "}\n"
-              if p.name == 'Velocity.java':
-                  s = s.replace('((int) (pac.getVelocity().x * -0.1))', '(pac.getVelocity().x * -0.1)')
-                  s = s.replace('((int) (pac.getVelocity().z * -0.1))', '(pac.getVelocity().z * -0.1)')
-                  s = s.replace('(int) (motion[0])', 'motion[0]').replace('(int) (motion[1])', 'motion[1]')
-                  s = s.replace('(int) ((float) pac.getVelocity().x * horizontal.getValue() / 100f)', '(pac.getVelocity().x * horizontal.getValue() / 100f)')
-                  s = s.replace('(int) ((float) pac.getVelocity().y * vertical.getValue() / 100f)', '(pac.getVelocity().y * vertical.getValue() / 100f)')
-                  s = s.replace('(int) ((float) pac.getVelocity().z * horizontal.getValue() / 100f)', '(pac.getVelocity().z * horizontal.getValue() / 100f)')
-              if p.name == 'thunderhack.mixins.json':
-                  pass
-
+          exit 1
