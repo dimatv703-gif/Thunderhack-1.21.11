@@ -604,11 +604,11 @@ jobs:
                           (int) (xAnim - 4), (int) (yAnim - 4), 0f, 0f, 8, 8, 8, 8, color1.getRGB());'''
                       s = s[:start] + dot + s[end:]
               if p.name == 'MemoryHud.java':
-                  s = s.replace('RenderSystem.setShaderTexture(0, TextureStorage.memoryIcon);', '')
-                  s = s.replace('Render2DEngine.renderGradientTexture(context.getMatrices(), pX + 2, getPosY() + 1, 10, 10, 0, 0, 512, 512, 512, 512,',
-                                'context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.memoryIcon, (int) (pX + 2), (int) (getPosY() + 1), 0f, 0f, 10, 10, 512, 512);\n            /*')
-                  s = s.replace('HudEditor.getColor(1));', 'HudEditor.getColor(1)); */', 1) if '/*' in s else s
-              if p.name == 'PlaceModule.java':
+                  start = s.find('            Render2DEngine.setupRender();')
+                  end = s.find('            Render2DEngine.endRender();', start)
+                  if start >= 0 and end > start:
+                      end += len('            Render2DEngine.endRender();')
+                      s = s[:start] + '            context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, TextureStorage.memoryIcon, (int) (pX + 2), (int) (getPosY() + 1), 0f, 0f, 10, 10, 512, 512, HudEditor.getColor(270).getRGB());' + s[end:]
               if p.name == 'PlaceModule.java':
                   s = s.replace('entity.kill();', 'entity.discard();')
               if p.name == 'PlaceModule.java':
