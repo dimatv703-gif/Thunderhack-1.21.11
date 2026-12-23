@@ -1,4 +1,4 @@
-name: Import ThunderHack Recode and build 1.21.11 # API migration pass 17 - fix velocity packet accessor
+name: Import ThunderHack Recode and build 1.21.11 # API migration pass 18 - 1.21.11 mixin descriptors
 
 on:
   push:
