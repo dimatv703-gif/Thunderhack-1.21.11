@@ -12,6 +12,12 @@ import java.util.Map;
 public final class ThunderRenderLayers {
     private ThunderRenderLayers() {}
     private static final Map<Identifier, RenderLayer> GUI_TEXTURED = new HashMap<>();
+    private static final RenderLayer GUI_COLOR = IRenderLayerFactory.thunderhack$of("th_gui_color",
+            RenderSetup.builder(RenderPipelines.GUI).build());
+
+    public static RenderLayer guiColor() {
+        return GUI_COLOR;
+    }
 
     public static RenderLayer guiTextured(Identifier texture) {
         return GUI_TEXTURED.computeIfAbsent(texture, id ->
