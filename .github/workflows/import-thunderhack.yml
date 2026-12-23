@@ -1108,6 +1108,13 @@ jobs:
                   s = s.replace('mc.player.strideDistance', 'mc.player.getVelocity().horizontalLength()')
               if p.name == 'Timer.java':
                   s = s.replace('velo.getId()', 'velo.getEntityId()')
+              if p.name == 'AutoTool.java':
+                  s = s.replace('mc.world.getRegistryManager().get(Enchantments.EFFICIENCY.getRegistryRef()).getEntry(Enchantments.EFFICIENCY).get()',
+                                'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY)')
+                  s = s.replace('mc.world.getRegistryManager().get(Enchantments.SILK_TOUCH.getRegistryRef()).getEntry(Enchantments.SILK_TOUCH).get()',
+                                'mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH)')
+                  if 'import net.minecraft.registry.RegistryKeys;' not in s:
+                      s = s.replace('import net.minecraft.', 'import net.minecraft.registry.RegistryKeys;\nimport net.minecraft.', 1)
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
