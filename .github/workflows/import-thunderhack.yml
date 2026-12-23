@@ -1812,8 +1812,8 @@ jobs:
               invalid = (
                   "PlayerPositionLookS2CPacket pitch F",
                   "PlayerPositionLookS2CPacket yaw F",
-                  "ChunkBuilder$ChunkData nonEmptyLayers",
-                  "ChunkBuilder$ChunkData occlusionGraph",
+                  "nonEmptyLayers",
+                  "occlusionGraph",
                   "LimbAnimator pos F",
                   "LivingEntity tryUseTotem",
               )
@@ -1901,8 +1901,8 @@ jobs:
               invalid = (
                   "PlayerPositionLookS2CPacket pitch F",
                   "PlayerPositionLookS2CPacket yaw F",
-                  "ChunkBuilder$ChunkData nonEmptyLayers",
-                  "ChunkBuilder$ChunkData occlusionGraph",
+                  "nonEmptyLayers",
+                  "occlusionGraph",
                   "LimbAnimator pos F",
                   "LivingEntity tryUseTotem",
               )
