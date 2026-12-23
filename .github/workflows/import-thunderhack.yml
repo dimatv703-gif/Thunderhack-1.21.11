@@ -1023,6 +1023,37 @@ jobs:
               if p.name == 'Strafe.java':
                   s = s.replace('velocity.getId()', 'velocity.getEntityId()')
                   s = s.replace('velocity.getVelocityX()', 'velocity.getVelocity().x').replace('velocity.getVelocityY()', 'velocity.getVelocity().y').replace('velocity.getVelocityZ()', 'velocity.getVelocity().z')
+              if p.name == 'NoSlow.java':
+                  s = s.replace('mc.player.input.movementForward *= 5f;',
+                                'mc.player.setVelocity(mc.player.getVelocity().multiply(1.5, 1.0, 1.5));')
+                  s = s.replace('mc.player.input.movementSideways *= 5f;', '')
+                  s = re.sub(r'mc\\.player\\.input\\.movementForward \\*= [^;]+;', '', s)
+                  s = re.sub(r'mc\\.player\\.input\\.movementSideways \\*= [^;]+;', '', s)
+                  s = s.replace('mc.player.isFallFlying()', 'mc.player.isGliding()')
+              if p.name == 'Trails.java':
+                  s = re.sub(r'RenderSystem\\.depthFunc\\(GL11\\.GL_LEQUAL\\);', 'RenderSystem.enableDepthTest();', s)
+                  s = re.sub(r'RenderSystem\\.depthFunc\\(GL11\\.GL_ALWAYS\\);', 'RenderSystem.disableDepthTest();', s)
+                  s = re.sub(r'RenderSystem\\.setShaderTexture\\(0,\\s*[^;]+\\);', '', s)
+              if p.name == 'Chams.java':
+                  s = re.sub(r'RenderSystem\\.setShaderTexture\\(0,\\s*[^;]+\\);', '', s)
+                  s = s.replace('RenderSystem.setShader(GameRenderer::getPositionTexProgram);', 'RenderSystem.setShader(GameRenderer::getPositionProgram);')
+                  s = s.replace('VertexFormats.POSITION_TEXTURE', 'VertexFormats.POSITION')
+                  s = s.replace('model.handSwingProgress = pe.getHandSwingProgress(g);', '')
+                  s = s.replace('model.riding = pe.hasVehicle();', '')
+                  s = s.replace('model.child = false;', '')
+                  s = s.replace('model.animateModel(pe, o, n, g);', '')
+                  s = re.sub(r'model\\.setAngles\\(pe,.*?\\);',
+                             'model.setAngles((net.minecraft.client.render.entity.state.PlayerEntityRenderState) mc.getEntityRenderDispatcher().getAndUpdateRenderState((PlayerEntity) pe, g));', s)
+                  s = s.replace('((AbstractClientPlayerEntity) pe).getSkinTextures().texture()',
+                                'mc.getNetworkHandler().getPlayerListEntry(pe.getUuid()).getSkinTextures().body().texturePath()')
+                  s = s.replace('pe.prevBodyYaw', 'pe.lastBodyYaw').replace('pe.prevHeadYaw', 'pe.lastHeadYaw').replace('pe.prevPitch', 'pe.lastPitch')
+              if p.name == 'BoatFly.java':
+                  s = s.replace('EntityType.BOAT', 'EntityType.OAK_BOAT')
+                  s = s.replace('getControllingVehicle().getPos()', 'getControllingVehicle().getEntityPos()')
+              if p.name == 'AutoBed.java':
+                  s = s.replace('mc.world.getDimension().bedWorks()', 'mc.world.getRegistryKey().equals(net.minecraft.world.World.OVERWORLD)')
+                  s = s.replace('net.minecraft.util.context.ContextParameterMap.EMPTY',
+                                'new net.minecraft.util.context.ContextParameterMap.Builder().build(new net.minecraft.util.context.ContextType.Builder().build())')
               if s != old:
                   p.write_text(s, encoding='utf-8')
           PY
