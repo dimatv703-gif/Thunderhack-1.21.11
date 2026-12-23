@@ -257,7 +257,7 @@ public class Render2DEngine {
 
         setupRender();
         
-        renderTexture(matrices, x, y, width, height, 0, 0, width, height, width, height);
+        renderTexture(matrices, shadowCache.get(identifier).id, x, y, width, height, 0, 0, width, height, width, height);
         endRender();
     }
 
@@ -284,7 +284,7 @@ public class Render2DEngine {
         }
 
         setupRender();
-        renderGradientTexture(matrices, x, y, width, height, 0, 0, width, height, width, height, color1, color2, color3, color4);
+        renderGradientTexture(matrices, shadowCache.get(identifier).id, x, y, width, height, 0, 0, width, height, width, height, color1, color2, color3, color4);
         endRender();
     }
 
@@ -324,7 +324,7 @@ public class Render2DEngine {
 
         setupRender();
         GlStateManager._blendFunc(770, 771);
-        renderGradientTexture(matrices, x, y, width, height, 0, 0, width, height, width, height, color1, color2, color3, color4);
+        renderGradientTexture(matrices, shadowCache1.get(identifier).id, x, y, width, height, 0, 0, width, height, width, height, color1, color2, color3, color4);
         endRender();
     }
 
@@ -348,6 +348,17 @@ public class Render2DEngine {
         }
     }
 
+    public static void renderTexture(MatrixStack matrices, Texture texture, double x0, double y0, double width, double height, float u, float v, double regionWidth, double regionHeight, double textureWidth, double textureHeight) {
+        double x1 = x0 + width, y1 = y0 + height;
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        buffer.vertex(matrix, (float)x0, (float)y1, 0).texture(u/ (float)textureWidth, (v+(float)regionHeight)/(float)textureHeight).color(-1);
+        buffer.vertex(matrix, (float)x1, (float)y1, 0).texture((u+(float)regionWidth)/(float)textureWidth, (v+(float)regionHeight)/(float)textureHeight).color(-1);
+        buffer.vertex(matrix, (float)x1, (float)y0, 0).texture((u+(float)regionWidth)/(float)textureWidth, v/(float)textureHeight).color(-1);
+        buffer.vertex(matrix, (float)x0, (float)y0, 0).texture(u/(float)textureWidth, v/(float)textureHeight).color(-1);
+        ThunderRenderLayers.guiTextured(texture.getId()).draw(buffer.end());
+    }
+
     public static void renderTexture(MatrixStack matrices, double x0, double y0, double width, double height, float u, float v, double regionWidth, double regionHeight, double textureWidth, double textureHeight) {
         double x1 = x0 + width;
         double y1 = y0 + height;
@@ -360,6 +371,12 @@ public class Render2DEngine {
         buffer.vertex(matrix, (float) x1, (float) y0, (float) z).texture((u + (float) regionWidth) / (float) textureWidth, (v) / (float) textureHeight);
         buffer.vertex(matrix, (float) x0, (float) y0, (float) z).texture((u) / (float) textureWidth, (v + 0.0F) / (float) textureHeight);
         ThunderRenderLayers.guiColor().draw(buffer.end());
+    }
+
+    public static void renderGradientTexture(MatrixStack matrices, Texture texture, double x0, double y0, double width, double height, float u, float v, double regionWidth, double regionHeight, double textureWidth, double textureHeight, Color c1, Color c2, Color c3, Color c4) {
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        renderGradientTextureInternal(buffer, matrices, x0, y0, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight, c1, c2, c3, c4);
+        ThunderRenderLayers.guiTextured(texture.getId()).draw(buffer.end());
     }
 
     public static void renderGradientTexture(MatrixStack matrices, double x0, double y0, double width, double height, float u, float v, double regionWidth, double regionHeight, double textureWidth, double textureHeight, Color c1, Color c2, Color c3, Color c4) {
@@ -490,21 +507,15 @@ public class Render2DEngine {
     }
 
     public static void drawNewArrow(MatrixStack matrices, float x, float y, float size, Color color) {
-        
         setupRender();
-        
         GlStateManager._disableDepthTest();
-        GlStateManager._blendFunc(770, 771);
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        
-        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(matrix, x - (size / 2f), y + size, 0).texture(0f, 1f);
-        bufferBuilder.vertex(matrix, x + size / 2f, y + size, 0).texture(1f, 1f);
-        bufferBuilder.vertex(matrix, x + size / 2f, y, 0).texture(1f, 0);
-        bufferBuilder.vertex(matrix, x - (size / 2f), y, 0).texture(0, 0);
-        ThunderRenderLayers.guiColor().draw(bufferBuilder.end());
-        
-        GlStateManager._blendFunc(770, 771);
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        buffer.vertex(matrix, x-size/2f, y+size, 0).texture(0,1).color(color.getRGB());
+        buffer.vertex(matrix, x+size/2f, y+size, 0).texture(1,1).color(color.getRGB());
+        buffer.vertex(matrix, x+size/2f, y, 0).texture(1,0).color(color.getRGB());
+        buffer.vertex(matrix, x-size/2f, y, 0).texture(0,0).color(color.getRGB());
+        ThunderRenderLayers.guiTextured(TextureStorage.arrow).draw(buffer.end());
         GlStateManager._enableDepthTest();
         endRender();
     }
