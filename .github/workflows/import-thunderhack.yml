@@ -296,6 +296,8 @@ jobs:
               if p.name == 'CommandManager.java':
                   s = s.replace('new ClientCommandSource(null, MinecraftClient.getInstance())',
                                 'new ClientCommandSource(null, MinecraftClient.getInstance(), permission -> true)')
+              if '((ILivingEntity)' in s and 'import thunder.hack.injection.accesors.ILivingEntity;' not in s:
+                  s = s.replace('import thunder.hack.', 'import thunder.hack.injection.accesors.ILivingEntity;\nimport thunder.hack.', 1)
               if s != original:
                   p.write_text(s, encoding='utf-8')
           PY
