@@ -262,7 +262,7 @@ public class AutoCrystal extends Module {
 
         if (!rotate.is(Rotation.OFF) && mc.player != null && rotating) {
 
-            boolean hitVisible = bestCrystal == null || PlayerUtility.canSee(bestCrystal.getPos());
+            boolean hitVisible = bestCrystal == null || PlayerUtility.canSee(bestCrystal.getEntityPos());
             boolean placeVisible = bestPosition == null || PlayerUtility.canSee(bestPosition.getPos());
 
             if (mc.player.age % 5 == 0 && rayTraceBypass.getValue() && (!hitVisible || !placeVisible))
@@ -277,7 +277,7 @@ public class AutoCrystal extends Module {
         if (mc.player == null || mc.world == null) return;
 
         if (mc.player != null && (!await.getValue() || placeTimer.passedTicks(20) || calcTimer.passedTicks((long) ((float) Managers.SERVER.getPing() / 25f))))
-            calcPosition(placeRange.getValue(), mc.player.getPos());
+            calcPosition(placeRange.getValue(), mc.player.getEntityPos());
 
         getCrystalToExplode();
 
@@ -345,14 +345,14 @@ public class AutoCrystal extends Module {
         if (mc.player == null || mc.world == null) return;
 
         if (e.getPacket() instanceof ExperienceOrbSpawnS2CPacket spawn)
-            processSpawnPacket(spawn.getId());
+            processSpawnPacket(spawn.getEntityId());
 
         if (e.getPacket() instanceof EntitySpawnS2CPacket spawn)
             processSpawnPacket(spawn.getId());
 
         if (e.getPacket() instanceof ExplosionS2CPacket explosion) {
             for (Entity ent : Lists.newArrayList(mc.world.getEntities()))
-                if (ent instanceof EndCrystalEntity crystal && crystal.squaredDistanceTo(explosion.getX(), explosion.getY(), explosion.getZ()) <= 144 && !crystalManager.isDead(crystal.getId()))
+                if (ent instanceof EndCrystalEntity crystal && crystal.squaredDistanceTo(explosion.center().x, explosion.center().y, explosion.center().z) <= 144 && !crystalManager.isDead(crystal.getId()))
                     crystalManager.setDead(crystal.getId(), System.currentTimeMillis());
         }
     }
@@ -633,7 +633,7 @@ public class AutoCrystal extends Module {
 
         if (!cr.isAlive()) return false;
 
-        float damage = ExplosionUtility.getAutoCrystalDamage(cr.getPos(), target, getPredictTicks(), false);
+        float damage = ExplosionUtility.getAutoCrystalDamage(cr.getEntityPos(), target, getPredictTicks(), false);
         float selfDamage = ExplosionUtility.getSelfExplosionDamage(cr.getPos(), getSelfPredictTicks(), false);
 
         boolean overrideDamage = shouldOverrideMaxSelfDmg(damage, selfDamage);
@@ -687,7 +687,7 @@ public class AutoCrystal extends Module {
             rotationVec = new RotationVec(bhr.getPos(), bhr, true);
             if (packetRotate) {
                 float[] angle = InteractionUtility.calculateAngle(bhr.getPos());
-                sendPacket(new PlayerMoveC2SPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), angle[0], angle[1], mc.player.isOnGround()));
+                sendPacket(new PlayerMoveC2SPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), angle[0], angle[1], mc.player.isOnGround(), false));
             } else if (!rotated && !rotate.getValue().needSeparate()) // TODO check ray trace
                 return;
         }
@@ -797,7 +797,7 @@ public class AutoCrystal extends Module {
 
             if (!ent.isAlive()) continue;
 
-            float damage = ExplosionUtility.getAutoCrystalDamage(ent.getPos(), target, getPredictTicks(), false);
+            float damage = ExplosionUtility.getAutoCrystalDamage(ent.getEntityPos(), target, getPredictTicks(), false);
             float selfDamage = ExplosionUtility.getSelfExplosionDamage(ent.getPos(), getSelfPredictTicks(), false);
 
             boolean overrideDamage = shouldOverrideMaxSelfDmg(damage, selfDamage);
@@ -928,7 +928,7 @@ public class AutoCrystal extends Module {
 
         if (!predictCrystalSpawn(bp, predictedPlayerPos)) return null;
 
-        if (target != null && target.getPos().squaredDistanceTo(bp.toCenterPos().add(0, 0.5, 0)) > 144) return null;
+        if (target != null && target.getEntityPos().squaredDistanceTo(bp.toCenterPos().add(0, 0.5, 0)) > 144) return null;
 
         Block base = mc.world.getBlockState(bp).getBlock();
 
@@ -1066,7 +1066,7 @@ public class AutoCrystal extends Module {
             return true;
 
         if (armorBreaker.getValue().isEnabled())
-            for (ItemStack armor : target.getArmorItems())
+            for (ItemStack armor : getArmorItems(target))
                 if (armor != null && !armor.getItem().equals(Items.AIR) && ((armor.getMaxDamage() - armor.getDamage()) / (float) armor.getMaxDamage()) * 100 < armorScale.getValue())
                     return true;
 
@@ -1254,4 +1254,8 @@ public class AutoCrystal extends Module {
     public enum Swing {
         Both, Place, Break, ServerSide
     }
+    private static List<ItemStack> getArmorItems(PlayerEntity player) {
+        return List.of(player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD), player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), player.getEquippedStack(net.minecraft.entity.EquipmentSlot.LEGS), player.getEquippedStack(net.minecraft.entity.EquipmentSlot.FEET));
+    }
+
 }
