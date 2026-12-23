@@ -219,6 +219,24 @@ jobs:
               s = s.replace('slot.getSlot()', 'slot.getSelectedSlot()')
               s = s.replace('net.minecraft.client.render.RenderPhase', 'net.minecraft.client.render.RenderLayer')
               s = s.replace('RenderPhase.class', 'RenderLayer.class')
+              if p.name == 'ILivingEntity.java':
+                  s = s.replace('lastAttackedTicks', 'ticksSinceLastAttack')
+              if p.name == 'PlayerManager.java':
+                  s = s.replace('public float bodyYaw, prevBodyYaw;',
+                                'public float bodyYaw, prevBodyYaw;\n    private double lastPosX, lastPosZ, yawPrevX, yawPrevZ;\n    private boolean positionInitialized, yawPositionInitialized;')
+                  s = s.replace('currentPlayerSpeed = (float) Math.hypot(mc.player.getX() - mc.player.prevX, mc.player.getZ() - mc.player.prevZ);',
+                                'if (!positionInitialized) { lastPosX = mc.player.getX(); lastPosZ = mc.player.getZ(); positionInitialized = true; }\n        currentPlayerSpeed = (float) Math.hypot(mc.player.getX() - lastPosX, mc.player.getZ() - lastPosZ);\n        lastPosX = mc.player.getX(); lastPosZ = mc.player.getZ();')
+                  s = s.replace('double x = mc.player.getX() - mc.player.prevX;\n        double z = mc.player.getZ() - mc.player.prevZ;',
+                                'if (!yawPositionInitialized) { yawPrevX = mc.player.getX(); yawPrevZ = mc.player.getZ(); yawPositionInitialized = true; }\n        double x = mc.player.getX() - yawPrevX;\n        double z = mc.player.getZ() - yawPrevZ;\n        yawPrevX = mc.player.getX(); yawPrevZ = mc.player.getZ();')
+                  s = s.replace('slot.getSelectedSlot()', 'slot.slot()')
+              if p.name == 'Core.java':
+                  s = s.replace('float g = -(playerEntity.horizontalSpeed + (playerEntity.horizontalSpeed - playerEntity.prevHorizontalSpeed) * tickDelta);',
+                                'float g = -playerEntity.limbAnimator.getAmplitude(tickDelta);')
+                  s = s.replace('float h = MathHelper.lerp(tickDelta, playerEntity.prevStrideDistance, playerEntity.strideDistance);',
+                                'float h = playerEntity.limbAnimator.getAnimationProgress(tickDelta);')
+              if p.name == 'CommandManager.java':
+                  s = s.replace('new ClientCommandSource(null, MinecraftClient.getInstance())',
+                                'new ClientCommandSource(null, MinecraftClient.getInstance(), permission -> true)')
               if s != original:
                   p.write_text(s, encoding='utf-8')
           PY
