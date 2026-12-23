@@ -1099,6 +1099,7 @@ jobs:
             build/libs/*.jar
             build/reports/
             build.log
+            src/main/java/
           if-no-files-found: warn
 
       - name: Mark workflow failed when Gradle compilation fails
