@@ -2733,6 +2733,11 @@ jobs:
               'try { root = JsonParser.parseReader(reader); } catch (RuntimeException invalid) { root = null; }',
               1
           )
+          s = s.replace(
+              'JsonArray array = JsonParser.parseReader(reader).getAsJsonArray();',
+              'JsonArray array = readConfigArray(config);',
+              1
+          )
           config.write_text(s, encoding="utf-8")
           PY
 
