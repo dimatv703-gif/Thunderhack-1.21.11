@@ -2607,6 +2607,87 @@ jobs:
           p.write_text(s, encoding='utf-8')
           PY
 
+      - name: Fix 1.21.11 mouse Click API and recover invalid configs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("src/main/java")
+          mouse = root / "thunder/hack/injection/MixinMouse.java"
+          mouse.write_text("""package thunder.hack.injection;
+
+          import net.minecraft.client.Mouse;
+          import net.minecraft.client.gui.Click;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.injection.At;
+          import org.spongepowered.asm.mixin.injection.Inject;
+          import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+          import thunder.hack.ThunderHack;
+          import thunder.hack.core.Managers;
+          import thunder.hack.events.impl.EventMouse;
+
+          import static thunder.hack.features.modules.Module.mc;
+
+          @Mixin(Mouse.class)
+          public class MixinMouse {
+              @Inject(method = "onMouseButton", at = @At("HEAD"))
+              public void onMouseButtonHook(long window, Click click, int action, CallbackInfo ci) {
+                  int button = click.button();
+                  if (window == mc.getWindow().getHandle()) {
+                      if (action == 0) Managers.MODULE.onMoseKeyReleased(button);
+                      if (action == 1) Managers.MODULE.onMoseKeyPressed(button);
+                      ThunderHack.EVENT_BUS.post(new EventMouse(button, action));
+                  }
+              }
+
+              @Inject(method = "onMouseScroll", at = @At("HEAD"))
+              private void onMouseScrollHook(long window, double horizontal, double vertical, CallbackInfo ci) {
+                  if (window == mc.getWindow().getHandle()) {
+                      ThunderHack.EVENT_BUS.post(new EventMouse((int) vertical, 2));
+                  }
+              }
+          }
+          """, encoding="utf-8")
+
+          config = root / "thunder/hack/core/manager/client/ConfigManager.java"
+          s = config.read_text(encoding="utf-8")
+          helper = '''    private JsonArray readConfigArray(File config) throws IOException {
+              JsonElement root;
+              try (FileReader reader = new FileReader(config, StandardCharsets.UTF_8)) {
+                  root = JsonParser.parseReader(reader);
+              }
+
+              if (root != null && root.isJsonArray() && !root.getAsJsonArray().isEmpty()
+                      && root.getAsJsonArray().get(0).isJsonObject()) {
+                  return root.getAsJsonArray();
+              }
+
+              LogUtils.getLogger().warn("[ThunderHack] Invalid config {}, recreating defaults", config.getName());
+              save(config);
+              try (FileReader reader = new FileReader(config, StandardCharsets.UTF_8)) {
+                  root = JsonParser.parseReader(reader);
+              }
+
+              if (root == null || !root.isJsonArray() || root.getAsJsonArray().isEmpty()
+                      || !root.getAsJsonArray().get(0).isJsonObject()) {
+                  throw new IOException("Unable to create a valid config: " + config);
+              }
+              return root.getAsJsonArray();
+          }
+
+          '''
+          if "private JsonArray readConfigArray(File config)" not in s:
+              s = s.replace("    public void load(@NotNull File config) {", helper + "    public void load(@NotNull File config) {")
+          s = re.sub(
+              r'            FileReader reader = new FileReader\(config, StandardCharsets\.UTF_8\);\s*JsonObject modulesObject = JsonParser\.parseReader\(reader\)\.getAsJsonArray\(\)\.get\(0\)\.getAsJsonObject\(\);',
+              '            JsonObject modulesObject = readConfigArray(config).get(0).getAsJsonObject();',
+              s,
+              count=1
+          )
+          config.write_text(s, encoding="utf-8")
+          PY
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
