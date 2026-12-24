@@ -2730,7 +2730,7 @@ jobs:
           # Treat malformed JSON as an invalid config and rebuild defaults.
           s = s.replace(
               'root = JsonParser.parseReader(reader)',
-              'try:' + chr(10) + '            root = JsonParser.parseReader(reader)' + chr(10) + '        except RuntimeError:' + chr(10) + '            root = None',
+              'try { root = JsonParser.parseReader(reader); } catch (RuntimeException invalid) { root = null; }',
               1
           )
           config.write_text(s, encoding="utf-8")
