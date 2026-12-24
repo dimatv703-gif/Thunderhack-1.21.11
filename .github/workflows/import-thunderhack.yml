@@ -2387,6 +2387,43 @@ jobs:
           p.write_text(s, encoding='utf-8')
           PY
 
+      - name: Finalize 1.21.11 velocity accessor
+        run: |
+          cat > src/main/java/thunder/hack/injection/accesors/ISPacketEntityVelocity.java <<'EOF'
+          package thunder.hack.injection.accesors;
+
+          import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+          import net.minecraft.util.math.Vec3d;
+          import org.spongepowered.asm.mixin.Mixin;
+          import org.spongepowered.asm.mixin.Mutable;
+          import org.spongepowered.asm.mixin.gen.Accessor;
+
+          @Mixin(EntityVelocityUpdateS2CPacket.class)
+          public interface ISPacketEntityVelocity {
+              @Accessor("velocity")
+              Vec3d getPacketVelocity();
+
+              @Mutable
+              @Accessor("velocity")
+              void setVelocity(Vec3d velocity);
+
+              default void setMotionX(int x) {
+                  Vec3d v = getPacketVelocity();
+                  setVelocity(new Vec3d(x, v.y, v.z));
+              }
+
+              default void setMotionY(int y) {
+                  Vec3d v = getPacketVelocity();
+                  setVelocity(new Vec3d(v.x, y, v.z));
+              }
+
+              default void setMotionZ(int z) {
+                  Vec3d v = getPacketVelocity();
+                  setVelocity(new Vec3d(v.x, v.y, z));
+              }
+          }
+          EOF
+
       - name: Fix 1.21.11 block and player rotation mixins
         run: |
           python3 - <<'PY'
@@ -2683,6 +2720,18 @@ jobs:
               '            JsonObject modulesObject = readConfigArray(config).get(0).getAsJsonObject();',
               s,
               count=1
+          )
+          # Use the same validation for bind-only loads; malformed JSON must not escape.
+          s = s.replace(
+              'JsonObject modulesObject = JsonParser.parseReader(reader).getAsJsonArray().get(0).getAsJsonObject();',
+              'JsonObject modulesObject = readConfigArray(config).get(0).getAsJsonObject();',
+              1
+          )
+          # Treat malformed JSON as an invalid config and rebuild defaults.
+          s = s.replace(
+              'root = JsonParser.parseReader(reader)',
+              'try:\\n            root = JsonParser.parseReader(reader)\\n        except RuntimeError:\\n            root = None',
+              1
           )
           config.write_text(s, encoding="utf-8")
           PY
